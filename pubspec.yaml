@@ -1,0 +1,46 @@
+name: cake_academy
+description: Premium cake baking academy - Flutter Web (Persian RTL).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+  dio: ^5.4.3
+  shared_preferences: ^2.2.3
+  intl: ^0.20.3
+  url_launcher: ^6.3.0
+  crypto: ^3.0.3
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/courses/
+  # Vazirmatn is OFF by default so the project builds and tests run before the
+  # font files exist (the app then uses the browser/system Persian font).
+  # To enable it: run `bash tool/install_vazirmatn.sh` (or copy the three .ttf
+  # files into assets/fonts/ yourself), then uncomment the block below.
+  #
+  # fonts:
+  #   - family: Vazirmatn
+  #     fonts:
+  #       - asset: assets/fonts/Vazirmatn-Regular.ttf
+  #         weight: 400
+  #       - asset: assets/fonts/Vazirmatn-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Vazirmatn-Bold.ttf
+  #         weight: 700
