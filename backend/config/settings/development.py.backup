@@ -1,0 +1,9 @@
+from .base import *
+DEBUG = True
+ALLOWED_HOSTS = ["*"]
+CORS_ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5173", "http://localhost:3000"]
+CSRF_TRUSTED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5173", "http://localhost:3000"]
+# For local dev with Flutter web on random port, allow all origins with credentials? Django cors requires explicit.
+# We'll keep list; user can set env.
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False

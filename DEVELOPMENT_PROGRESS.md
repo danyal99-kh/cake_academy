@@ -115,3 +115,28 @@ Content validation by magic bytes (JPEG/PNG/WebP, max 5 MB, SVG rejected).
 New dependency: image_picker. New tests: test/media/media_test.dart,
 test/features/admin_images_flow_test.dart.
 Run `flutter pub get` again before analyze/test.
+
+## Backend Implementation (Django + PostgreSQL)
+Completed phases:
+- Phase 1-9 implemented in `backend/`.
+- PostgreSQL models, migrations, seed command.
+- Auth with sessions/CSRF, role permissions, throttling.
+- Public courses/settings.
+- Enrollment engine with transactions, row locking, capacity, duplicates, expiration, payment reporting, approval/rejection.
+- Admin dashboard/courses/sessions/enrollments/settings.
+- Secure image uploads.
+- Celery beat task for expiration + lazy checks.
+- Automated tests: 26 passed (auth, courses, enrollments, concurrency, security).
+
+Verification:
+- `python manage.py check` -> no issues
+- `python manage.py makemigrations --check --dry-run` -> no changes
+- `python manage.py migrate` -> success
+- `pytest` -> 26 passed, 1 warning (concurrency teardown)
+- `flutter analyze` -> no issues
+- `flutter test` -> 111 passed, 11 failed (pre-existing layout overflow in mock widget tests, not backend-related)
+
+Frontend connection:
+```
+flutter run -d chrome --dart-define=APP_ENV=remote --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1/
+```
