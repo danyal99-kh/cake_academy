@@ -1,0 +1,83 @@
+name: Create Production Admin
+
+on:
+  workflow_dispatch:
+    inputs:
+      mobile:
+        description: "Admin mobile number"
+        required: true
+        type: string
+      first_name:
+        description: "Admin first name"
+        required: true
+        type: string
+      last_name:
+        description: "Admin last name"
+        required: true
+        type: string
+
+jobs:
+  create-admin:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements/base.txt
+
+      - name: Create production admin
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          DJANGO_SETTINGS_MODULE: config.settings.production
+          ALLOWED_HOSTS: cake-academy.ethiodeploy.app
+          ADMIN_MOBILE: ${{ inputs.mobile }}
+          ADMIN_FIRST_NAME: ${{ inputs.first_name }}
+          ADMIN_LAST_NAME: ${{ inputs.last_name }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          python manage.py shell -c '
+          import os
+          from django.contrib.auth import get_user_model
+          from django.db import connection
+
+          User = get_user_model()
+
+          with connection.cursor() as cursor:
+              cursor.execute("SELECT 1")
+
+          password = os.environ.get("ADMIN_PASSWORD")
+          if not password:
+              raise Exception("ADMIN_PASSWORD secret is missing.")
+
+          mobile = os.environ["ADMIN_MOBILE"]
+          user, created = User.objects.get_or_create(
+              mobile=mobile,
+              defaults={
+                  "first_name": os.environ["ADMIN_FIRST_NAME"],
+                  "last_name": os.environ["ADMIN_LAST_NAME"],
+                  "role": "admin",
+                  "is_staff": True,
+                  "is_superuser": True,
+              },
+          )
+
+          if not created:
+              raise Exception("This mobile number already exists.")
+
+          user.set_password(password)
+          user.save()
+
+          print("Production admin created successfully.")
+          '
