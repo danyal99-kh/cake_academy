@@ -85,7 +85,8 @@ class MockDatabase {
             EnrollmentEvent(
               at: e.reservationExpiresAt,
               status: EnrollmentStatus.expired,
-              message: 'فیش در مهلت ۶ ساعته ارسال نشد؛ رزرو لغو و ظرفیت آزاد شد.',
+              message:
+                  'فیش در مهلت ۶ ساعته ارسال نشد؛ رزرو لغو و ظرفیت آزاد شد.',
             ),
           ],
         );
@@ -100,7 +101,8 @@ class MockDatabase {
             EnrollmentEvent(
               at: e.reviewExpiresAt!,
               status: EnrollmentStatus.expired,
-              message: 'بررسی در مهلت ۲۴ ساعته انجام نشد؛ رزرو لغو و ظرفیت آزاد شد.',
+              message:
+                  'بررسی در مهلت ۲۴ ساعته انجام نشد؛ رزرو لغو و ظرفیت آزاد شد.',
             ),
           ],
         );
@@ -260,7 +262,8 @@ class MockDatabase {
             'مهلت این ثبت‌نام به پایان رسیده است. دوباره ثبت‌نام کنید.');
       case EnrollmentStatus.confirmed:
       case EnrollmentStatus.rejected:
-        throw const ConflictFailure('در وضعیت فعلی امکان ارسال فیش وجود ندارد.');
+        throw const ConflictFailure(
+            'در وضعیت فعلی امکان ارسال فیش وجود ندارد.');
     }
   }
 
@@ -329,7 +332,8 @@ class MockDatabase {
   void _loadSettings() {
     final raw = _prefs?.getString(_settingsKey);
     if (raw == null) return;
-    settings = AcademySettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    settings =
+        AcademySettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
   AcademySettings updateSettings(AcademySettings value) {
@@ -376,7 +380,8 @@ class MockDatabase {
   Course setCoursePublished(String id, bool published) {
     final i = _courseIndex(id);
     if (published && courses[i].isArchived) {
-      throw const ValidationFailure('دوره آرشیوشده را ابتدا از آرشیو خارج کنید.');
+      throw const ValidationFailure(
+          'دوره آرشیوشده را ابتدا از آرشیو خارج کنید.');
     }
     courses[i] = courses[i].copyWith(isPublished: published);
     _saveCatalog();
@@ -392,6 +397,18 @@ class MockDatabase {
     );
     _saveCatalog();
     return courses[i];
+  }
+
+  /// Only courses without enrollments can be deleted; sessions go with them.
+  void deleteCourse(String id) {
+    final i = _courseIndex(id);
+    if (enrollmentCountForCourse(id) > 0) {
+      throw const ConflictFailure(
+          'این دوره ثبت‌نام دارد و قابل حذف نیست. به‌جای حذف، آن را آرشیو کنید.');
+    }
+    courses.removeAt(i);
+    _baseSessions.removeWhere((s) => s.courseId == id);
+    _saveCatalog();
   }
 
   int enrollmentCountForCourse(String courseId) =>
@@ -423,7 +440,8 @@ class MockDatabase {
     }
     for (final m in s.meetings) {
       if (!m.end.isAfter(m.start)) {
-        throw const ValidationFailure('ساعت پایان هر جلسه باید بعد از شروع آن باشد.');
+        throw const ValidationFailure(
+            'ساعت پایان هر جلسه باید بعد از شروع آن باشد.');
       }
     }
 
@@ -476,7 +494,9 @@ class MockDatabase {
     bool expiringSoon(Enrollment e) {
       final t = e.status == EnrollmentStatus.pendingPayment
           ? e.reservationExpiresAt
-          : (e.status == EnrollmentStatus.pendingReview ? e.reviewExpiresAt : null);
+          : (e.status == EnrollmentStatus.pendingReview
+              ? e.reviewExpiresAt
+              : null);
       return t != null && t.isAfter(now) && !t.isAfter(soon);
     }
 

@@ -13,6 +13,10 @@ abstract class AdminRepository {
   Future<List<AdminCourseItem>> getCourses();
   Future<Course> getCourse(String id);
 
+  /// Permanently deletes a course (and its sessions). Throws [ConflictFailure]
+  /// when the course has enrollments; archive it instead.
+  Future<void> deleteCourse(String id);
+
   /// Creates when [course].id is empty, otherwise updates.
   Future<Course> saveCourse(Course course);
   Future<Course> setCoursePublished(String id, bool published);

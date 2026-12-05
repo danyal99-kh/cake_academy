@@ -53,6 +53,46 @@ class _State extends ConsumerState<AdminCoursesPage> {
     }
   }
 
+  Future<void> _delete(AdminCourseItem i) async {
+    if (i.enrollmentCount > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:
+            Text('این دوره ثبت‌نام دارد و قابل حذف نیست. آن را آرشیو کنید.'),
+      ));
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف دوره'),
+        content: Text(
+          'دوره «${i.course.title}»'
+          '${i.sessionCount > 0 ? ' و ${i.sessionCount} گروه آن' : ''}'
+          ' برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.',
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('انصراف')),
+          FilledButton(
+            key: const Key('confirm-delete-course'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف کن'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _run(
+      () => ref.read(adminRepositoryProvider).deleteCourse(i.course.id),
+      'دوره حذف شد.',
+    );
+  }
+
   Future<void> _archive(AdminCourseItem i) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -64,14 +104,20 @@ class _State extends ConsumerState<AdminCoursesPage> {
           ' دوره حذف نمی‌شود و هر زمان می‌توانید آن را از آرشیو خارج کنید.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('آرشیو کن')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('انصراف')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('آرشیو کن')),
         ],
       ),
     );
     if (ok != true) return;
     await _run(
-      () => ref.read(adminRepositoryProvider).setCourseArchived(i.course.id, true),
+      () => ref
+          .read(adminRepositoryProvider)
+          .setCourseArchived(i.course.id, true),
       'دوره آرشیو شد.',
     );
   }
@@ -106,14 +152,19 @@ class _State extends ConsumerState<AdminCoursesPage> {
           const SizedBox(height: 16),
           async.when(
             loading: () => const SizedBox(height: 260, child: LoadingView()),
-            error: (_, __) => ErrorView(onRetry: () => ref.invalidate(adminCoursesProvider)),
+            error: (_, __) =>
+                ErrorView(onRetry: () => ref.invalidate(adminCoursesProvider)),
             data: (all) {
               final list = all.where(_match).toList();
               if (list.isEmpty) {
                 return EmptyView(
-                  title: all.isEmpty ? 'هنوز دوره‌ای ندارید' : 'دوره‌ای در این دسته نیست',
+                  title: all.isEmpty
+                      ? 'هنوز دوره‌ای ندارید'
+                      : 'دوره‌ای در این دسته نیست',
                   actionLabel: all.isEmpty ? 'ساخت اولین دوره' : null,
-                  onAction: all.isEmpty ? () => context.go(AppRoutes.adminCourseCreate) : null,
+                  onAction: all.isEmpty
+                      ? () => context.go(AppRoutes.adminCourseCreate)
+                      : null,
                 );
               }
               return Column(
@@ -123,7 +174,8 @@ class _State extends ConsumerState<AdminCoursesPage> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _CourseTile(
                         item: item,
-                        onEdit: () => context.go(AppRoutes.adminCourseEdit(item.course.id)),
+                        onEdit: () => context
+                            .go(AppRoutes.adminCourseEdit(item.course.id)),
                         onTogglePublish: (v) => _run(
                           () => ref
                               .read(adminRepositoryProvider)
@@ -131,6 +183,7 @@ class _State extends ConsumerState<AdminCoursesPage> {
                           v ? 'دوره منتشر شد.' : 'دوره از حالت انتشار خارج شد.',
                         ),
                         onArchive: () => _archive(item),
+                        onDelete: () => _delete(item),
                         onRestore: () => _run(
                           () => ref
                               .read(adminRepositoryProvider)
@@ -152,6 +205,7 @@ class _State extends ConsumerState<AdminCoursesPage> {
 class _CourseTile extends StatelessWidget {
   const _CourseTile({
     required this.item,
+    required this.onDelete,
     required this.onEdit,
     required this.onTogglePublish,
     required this.onArchive,
@@ -160,6 +214,7 @@ class _CourseTile extends StatelessWidget {
 
   final AdminCourseItem item;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final ValueChanged<bool> onTogglePublish;
   final VoidCallback onArchive;
   final VoidCallback onRestore;
@@ -168,7 +223,8 @@ class _CourseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = item.course;
-    final statusLabel = c.isArchived ? 'آرشیو' : (c.isPublished ? 'منتشرشده' : 'پیش‌نویس');
+    final statusLabel =
+        c.isArchived ? 'آرشیو' : (c.isPublished ? 'منتشرشده' : 'پیش‌نویس');
     final statusColor = c.isArchived
         ? const Color(0xFFE3DEE3)
         : (c.isPublished ? const Color(0xFFCDE8D8) : AppColors.butter);
@@ -188,14 +244,18 @@ class _CourseTile extends StatelessWidget {
                   SizedBox(
                     width: 84,
                     height: 72,
-                    child: AppImage(c.coverImage, borderRadius: BorderRadius.circular(14)),
+                    child: AppImage(c.coverImage,
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c.title, style: t.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        Text(c.title,
+                            style: t.titleMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis),
                         const SizedBox(height: 6),
                         Wrap(spacing: 6, runSpacing: 6, children: [
                           InfoChip(label: statusLabel, color: statusColor),
@@ -237,6 +297,12 @@ class _CourseTile extends StatelessWidget {
                       icon: const Icon(Icons.archive_outlined),
                       onPressed: onArchive,
                     ),
+                  IconButton(
+                    tooltip: 'حذف دوره',
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        color: AppColors.error),
+                    onPressed: onDelete,
+                  ),
                 ],
               ),
             ],

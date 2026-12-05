@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'dart:ui' show ImageFilter;
 import '../../app/router/app_routes.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/responsive/responsive.dart';
@@ -26,9 +26,11 @@ class PublicScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true, // محتوا زیر هدر شیشه‌ای بیاید
       appBar: const PublicHeader(),
       drawer: context.isDesktop ? null : const PublicDrawer(),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: PublicHeader.height),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -49,8 +51,13 @@ class PublicScaffold extends StatelessWidget {
 class PublicHeader extends ConsumerWidget implements PreferredSizeWidget {
   const PublicHeader({super.key});
 
+  static const double barHeight = 64;
+  static const double outerPadding = 12; // فاصله از بالا و کنار
+  static const double height = barHeight + outerPadding * 2;
+  static const double radius = 32;
+
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => const Size.fromHeight(height);
 
   bool _active(String location, String path) =>
       path == AppRoutes.home ? location == '/' : location.startsWith(path);
@@ -60,88 +67,130 @@ class PublicHeader extends ConsumerWidget implements PreferredSizeWidget {
     final desktop = context.isDesktop;
     final location = GoRouterState.of(context).uri.path;
     final user = ref.watch(currentUserProvider);
+    final shape = BorderRadius.circular(radius);
 
     return Material(
-      color: AppColors.cream,
-      child: Container(
-        height: 72,
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.border)),
-        ),
+        type: MaterialType.transparency, // برای InkWell دکمه‌ها لازم است
         child: ContentContainer(
-          child: Row(
-            children: [
-              if (!desktop)
-                Builder(
-                  builder: (ctx) => IconButton(
-                    tooltip: 'منو',
-                    icon: const Icon(Icons.menu_rounded),
-                    onPressed: () => Scaffold.of(ctx).openDrawer(),
-                  ),
+          verticalPadding:
+              outerPadding, // از لبه‌ها فاصله دارد (کنارها هم با pageGutter)
+          child: DecoratedBox(
+            // سایه بیرون از clip باشد تا بریده نشود
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.charcoal.withValues(alpha: 0.10),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
                 ),
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => context.go(AppRoutes.home),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: BrandMark(size: desktop ? 24 : 20),
-                ),
-              ),
-              if (desktop) ...[
-                const SizedBox(width: 24),
-                for (final item in _navItems)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 4),
-                    child: TextButton(
-                      onPressed: () => context.go(item.$2),
-                      style: _active(location, item.$2)
-                          ? TextButton.styleFrom(
-                              backgroundColor: AppColors.pink.withValues(alpha: 0.28),
-                            )
-                          : null,
-                      child: Text(item.$1),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: shape,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: Container(
+                  height: barHeight,
+                  padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: shape,
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.16),
+                        Colors.white.withValues(alpha: 0.04),
+                      ],
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      width: 1,
                     ),
                   ),
-              ],
-              const Spacer(),
-              if (user == null) ...[
-                AppButton(
-                  label: 'ورود',
-                  variant: AppButtonVariant.ghost,
-                  onPressed: () => context.go(AppRoutes.login),
-                ),
-                if (desktop) ...[
-                  const SizedBox(width: 8),
-                  AppButton(
-                    label: 'ثبت‌نام',
-                    onPressed: () => context.go(AppRoutes.register),
+                  child: Row(
+                    children: [
+                      if (!desktop)
+                        Builder(
+                          builder: (ctx) => IconButton(
+                            tooltip: 'منو',
+                            icon: const Icon(Icons.menu_rounded),
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size(44, 44),
+                              padding: EdgeInsets.zero,
+                              shape: const CircleBorder(),
+                            ),
+                            onPressed: () => Scaffold.of(ctx).openDrawer(),
+                          ),
+                        ),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => context.go(AppRoutes.home),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: BrandMark(size: desktop ? 24 : 20),
+                        ),
+                      ),
+                      if (desktop) ...[
+                        const SizedBox(width: 24),
+                        for (final item in _navItems)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 4),
+                            child: TextButton(
+                              onPressed: () => context.go(item.$2),
+                              style: _active(location, item.$2)
+                                  ? TextButton.styleFrom(
+                                      backgroundColor: AppColors.pink
+                                          .withValues(alpha: 0.28),
+                                    )
+                                  : null,
+                              child: Text(item.$1),
+                            ),
+                          ),
+                      ],
+                      const Spacer(),
+                      if (user == null) ...[
+                        AppButton(
+                          label: 'ورود',
+                          variant: AppButtonVariant.ghost,
+                          onPressed: () => context.go(AppRoutes.login),
+                        ),
+                        if (desktop) ...[
+                          const SizedBox(width: 8),
+                          AppButton(
+                            label: 'ثبت‌نام',
+                            onPressed: () => context.go(AppRoutes.register),
+                          ),
+                        ],
+                      ] else ...[
+                        AppButton(
+                          label: user.isAdmin ? 'پنل مدیریت' : 'حساب من',
+                          icon: user.isAdmin
+                              ? Icons.dashboard_outlined
+                              : Icons.person_outline_rounded,
+                          onPressed: () => context.go(homeFor(user.role)),
+                        ),
+                        if (desktop) ...[
+                          const SizedBox(width: 8),
+                          AppButton(
+                            label: 'خروج',
+                            variant: AppButtonVariant.ghost,
+                            onPressed: () async {
+                              context.go(AppRoutes.home);
+                              await ref
+                                  .read(authControllerProvider.notifier)
+                                  .logout();
+                            },
+                          ),
+                        ],
+                      ],
+                    ],
                   ),
-                ],
-              ] else ...[
-                AppButton(
-                  label: user.isAdmin ? 'پنل مدیریت' : 'حساب من',
-                  icon: user.isAdmin
-                      ? Icons.dashboard_outlined
-                      : Icons.person_outline_rounded,
-                  onPressed: () => context.go(homeFor(user.role)),
                 ),
-                if (desktop) ...[
-                  const SizedBox(width: 8),
-                  AppButton(
-                    label: 'خروج',
-                    variant: AppButtonVariant.ghost,
-                    onPressed: () async {
-                      context.go(AppRoutes.home);
-                      await ref.read(authControllerProvider.notifier).logout();
-                    },
-                  ),
-                ],
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
 
@@ -188,7 +237,8 @@ class PublicDrawer extends ConsumerWidget {
                 onPressed: () => _go(context, AppRoutes.register),
               ),
             ] else ...[
-              Text(user.fullName, style: Theme.of(context).textTheme.titleMedium),
+              Text(user.fullName,
+                  style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               AppButton(
                 label: user.isAdmin ? 'پنل مدیریت' : 'حساب من',

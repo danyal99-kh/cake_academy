@@ -20,7 +20,10 @@ class RemoteAdminRepository implements AdminRepository {
         final r = await _dio.get<dynamic>('admin/dashboard/');
         return dashboardFromJson(r.data);
       });
-
+  @override
+  Future<void> deleteCourse(String id) => guardApi(() async {
+        await _dio.delete<dynamic>('admin/courses/${_id(id)}/');
+      });
   @override
   Future<List<AdminCourseItem>> getCourses() => guardApi(() async {
         final r = await _dio.get<dynamic>('admin/courses/');
@@ -36,7 +39,8 @@ class RemoteAdminRepository implements AdminRepository {
   @override
   Future<Course> saveCourse(Course course) => guardApi(() async {
         final r = course.id.isEmpty
-            ? await _dio.post<dynamic>('admin/courses/', data: courseToJson(course))
+            ? await _dio.post<dynamic>('admin/courses/',
+                data: courseToJson(course))
             : await _dio.put<dynamic>('admin/courses/${_id(course.id)}/',
                 data: courseToJson(course));
         return courseFromJson(r.data);
@@ -68,7 +72,8 @@ class RemoteAdminRepository implements AdminRepository {
   Future<CourseSession> saveSession(CourseSession session) =>
       guardApi(() async {
         final r = session.id.isEmpty
-            ? await _dio.post<dynamic>('admin/sessions/', data: sessionToJson(session))
+            ? await _dio.post<dynamic>('admin/sessions/',
+                data: sessionToJson(session))
             : await _dio.put<dynamic>('admin/sessions/${_id(session.id)}/',
                 data: sessionToJson(session));
         return sessionFromJson(r.data);
@@ -77,7 +82,8 @@ class RemoteAdminRepository implements AdminRepository {
   @override
   Future<CourseSession> setRegistrationOpen(String id, bool open) =>
       guardApi(() async {
-        final r = await _dio.post<dynamic>('admin/sessions/${_id(id)}/registration/',
+        final r = await _dio.post<dynamic>(
+            'admin/sessions/${_id(id)}/registration/',
             data: {'open': open});
         return sessionFromJson(r.data);
       });
@@ -96,13 +102,15 @@ class RemoteAdminRepository implements AdminRepository {
 
   @override
   Future<Enrollment> approveEnrollment(String id) => guardApi(() async {
-        final r = await _dio.post<dynamic>('admin/enrollments/${_id(id)}/approve/');
+        final r =
+            await _dio.post<dynamic>('admin/enrollments/${_id(id)}/approve/');
         return enrollmentFromJson(r.data);
       });
 
   @override
   Future<Enrollment> rejectEnrollment(String id) => guardApi(() async {
-        final r = await _dio.post<dynamic>('admin/enrollments/${_id(id)}/reject/');
+        final r =
+            await _dio.post<dynamic>('admin/enrollments/${_id(id)}/reject/');
         return enrollmentFromJson(r.data);
       });
 }

@@ -86,8 +86,15 @@ class MockAdminRepository implements AdminRepository {
   @override
   Future<List<CourseSession>> getSessions() async {
     await _wait();
-    final list = _db.sessions()..sort((a, b) => b.startDate.compareTo(a.startDate));
+    final list = _db.sessions()
+      ..sort((a, b) => b.startDate.compareTo(a.startDate));
     return list;
+  }
+
+  @override
+  Future<void> deleteCourse(String id) async {
+    await _wait();
+    _db.deleteCourse(id);
   }
 
   @override
