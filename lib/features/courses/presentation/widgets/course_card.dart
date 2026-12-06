@@ -34,7 +34,7 @@ class CourseCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 4 / 3,
+              aspectRatio: 16 / 10,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -76,7 +76,9 @@ class CourseCard extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      InfoChip(label: c.level.label, icon: Icons.signal_cellular_alt_rounded),
+                      InfoChip(
+                          label: c.level.label,
+                          icon: Icons.signal_cellular_alt_rounded),
                       InfoChip(
                         label: availability == EnrollmentAvailability.open
                             ? 'ظرفیت باقی‌مانده: ${overview.remainingCapacity(now)}'
@@ -90,7 +92,8 @@ class CourseCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(Formatters.toman(c.price),
-                            style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            style: t.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700)),
                       ),
                       Text('مشاهده جزئیات', style: t.labelLarge),
                       const SizedBox(width: 4),

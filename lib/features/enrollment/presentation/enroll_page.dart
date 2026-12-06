@@ -60,13 +60,12 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
       _duplicateId = null;
     });
     try {
-      final enrollment = await ref
-          .read(enrollmentRepositoryProvider)
-          .createEnrollment(
-            student: user,
-            courseSlug: widget.slug,
-            sessionId: sessionId,
-          );
+      final enrollment =
+          await ref.read(enrollmentRepositoryProvider).createEnrollment(
+                student: user,
+                courseSlug: widget.slug,
+                sessionId: sessionId,
+              );
       refreshEnrollmentData(ref);
       if (mounted) context.go(AppRoutes.enrollmentSuccess(enrollment.id));
     } on DuplicateEnrollmentFailure catch (e) {
@@ -112,7 +111,8 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
                       onAction: () => context.go(AppRoutes.courses),
                     )
                   : ErrorView(
-                      onRetry: () => ref.invalidate(courseOverviewProvider(widget.slug)),
+                      onRetry: () =>
+                          ref.invalidate(courseOverviewProvider(widget.slug)),
                     ),
               data: (o) {
                 if (user != null && user.isAdmin) {
@@ -153,9 +153,10 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
             child: Row(
               children: [
                 SizedBox(
-                  width: 88,
-                  height: 72,
-                  child: AppImage(c.coverImage, borderRadius: BorderRadius.circular(14)),
+                  width: 96,
+                  height: 60,
+                  child: AppImage(c.coverImage,
+                      borderRadius: BorderRadius.circular(14)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -170,7 +171,8 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
                       ]),
                       const SizedBox(height: 4),
                       Text(Formatters.toman(c.price),
-                          style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          style: t.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
@@ -213,8 +215,8 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
                     child: AppButton(
                       label: 'مشاهده ثبت‌نام قبلی',
                       variant: AppButtonVariant.secondary,
-                      onPressed: () =>
-                          context.go(AppRoutes.studentEnrollment(_duplicateId!)),
+                      onPressed: () => context
+                          .go(AppRoutes.studentEnrollment(_duplicateId!)),
                     ),
                   ),
           ),
@@ -260,7 +262,9 @@ class _SessionChoice extends StatelessWidget {
     final s = session;
     final status = !s.isRegistrationWindowOpen(now)
         ? EnrollmentAvailability.closed
-        : (s.remaining > 0 ? EnrollmentAvailability.open : EnrollmentAvailability.full);
+        : (s.remaining > 0
+            ? EnrollmentAvailability.open
+            : EnrollmentAvailability.full);
 
     return Semantics(
       selected: selected,

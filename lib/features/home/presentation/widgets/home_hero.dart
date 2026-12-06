@@ -80,7 +80,7 @@ class HomeHero extends ConsumerWidget {
       child: Stack(
         children: [
           AspectRatio(
-            aspectRatio: desktop ? 4 / 5 : 4 / 3,
+            aspectRatio: 4 / 3,
             child: AppImage(
               heroImage,
               semanticLabel: 'کیک تزئین‌شده',
@@ -100,7 +100,8 @@ class HomeHero extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.charcoal),
+                  const Icon(Icons.auto_awesome_rounded,
+                      size: 18, color: AppColors.charcoal),
                   const SizedBox(width: 8),
                   Text('آموزش اصولی و عملی', style: t.labelLarge),
                 ],

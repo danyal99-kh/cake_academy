@@ -21,7 +21,8 @@ import 'providers/course_providers.dart';
 import 'widgets/course_card.dart' show availabilityColor;
 
 class CourseDetailsPage extends ConsumerWidget {
-  const CourseDetailsPage({super.key, required this.slug, this.initialSessionId});
+  const CourseDetailsPage(
+      {super.key, required this.slug, this.initialSessionId});
 
   final String slug;
   final String? initialSessionId;
@@ -134,7 +135,8 @@ class _CourseDetailsBodyState extends State<_CourseDetailsBody> {
           children: [
             const CircleAvatar(
               backgroundColor: AppColors.lavender,
-              child: Icon(Icons.person_outline_rounded, color: AppColors.charcoal),
+              child:
+                  Icon(Icons.person_outline_rounded, color: AppColors.charcoal),
             ),
             const SizedBox(width: 12),
             Text(c.instructorName, style: t.titleMedium),
@@ -186,7 +188,9 @@ class _CourseDetailsBodyState extends State<_CourseDetailsBody> {
               InfoChip(label: c.category.label, color: AppColors.lavender),
               InfoChip(
                 label: c.type.label,
-                color: c.type == CourseType.online ? AppColors.lavender : AppColors.butter,
+                color: c.type == CourseType.online
+                    ? AppColors.lavender
+                    : AppColors.butter,
               ),
               InfoChip(label: c.level.label),
             ],
@@ -194,7 +198,8 @@ class _CourseDetailsBodyState extends State<_CourseDetailsBody> {
           const SizedBox(height: 12),
           Semantics(
             header: true,
-            child: Text(c.title, style: desktop ? t.displayMedium : t.headlineLarge),
+            child: Text(c.title,
+                style: desktop ? t.displayMedium : t.headlineLarge),
           ),
           const SizedBox(height: 8),
           Text(c.summary, style: t.bodyLarge),
@@ -260,12 +265,14 @@ class _Gallery extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     onTap: () => onSelect(i),
                     child: Container(
-                      width: 84,
-                      height: 64,
+                      width: 96,
+                      height: 62,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: i == index ? AppColors.charcoal : AppColors.border,
+                          color: i == index
+                              ? AppColors.charcoal
+                              : AppColors.border,
                           width: i == index ? 2 : 1,
                         ),
                       ),
@@ -377,7 +384,9 @@ class _SessionTile extends StatelessWidget {
     final s = session;
     final EnrollmentAvailability status = !s.isRegistrationWindowOpen(now)
         ? EnrollmentAvailability.closed
-        : (s.remaining > 0 ? EnrollmentAvailability.open : EnrollmentAvailability.full);
+        : (s.remaining > 0
+            ? EnrollmentAvailability.open
+            : EnrollmentAvailability.full);
 
     return Semantics(
       container: true,
@@ -407,16 +416,21 @@ class _SessionTile extends StatelessWidget {
                           : (selected
                               ? Icons.radio_button_checked_rounded
                               : Icons.radio_button_unchecked_rounded),
-                      color: onSelect == null ? AppColors.muted : AppColors.charcoal,
+                      color: onSelect == null
+                          ? AppColors.muted
+                          : AppColors.charcoal,
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(s.title, style: t.titleMedium)),
-                    InfoChip(label: status.label, color: availabilityColor(status)),
+                    InfoChip(
+                        label: status.label, color: availabilityColor(status)),
                   ],
                 ),
                 const SizedBox(height: 12),
-                _Line(Icons.event_outlined, 'شروع: ${DateFormatters.weekdayDate(s.startDate)}'),
-                _Line(Icons.event_available_outlined, 'پایان: ${DateFormatters.date(s.endDate)}'),
+                _Line(Icons.event_outlined,
+                    'شروع: ${DateFormatters.weekdayDate(s.startDate)}'),
+                _Line(Icons.event_available_outlined,
+                    'پایان: ${DateFormatters.date(s.endDate)}'),
                 _Line(
                   Icons.event_seat_outlined,
                   'ظرفیت: ${s.remaining} از ${s.capacity} باقی‌مانده',
@@ -466,7 +480,9 @@ class _Line extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: AppColors.muted),
             const SizedBox(width: 8),
-            Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+            Expanded(
+                child:
+                    Text(text, style: Theme.of(context).textTheme.bodyMedium)),
           ],
         ),
       );
@@ -495,8 +511,12 @@ class _SummaryCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              Expanded(child: Text(k, style: t.bodyMedium?.copyWith(color: AppColors.muted))),
-              Flexible(child: Text(v, style: t.bodyMedium, textAlign: TextAlign.end)),
+              Expanded(
+                  child: Text(k,
+                      style: t.bodyMedium?.copyWith(color: AppColors.muted))),
+              Flexible(
+                  child:
+                      Text(v, style: t.bodyMedium, textAlign: TextAlign.end)),
             ],
           ),
         );

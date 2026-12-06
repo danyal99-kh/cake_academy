@@ -5,6 +5,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../media_providers.dart';
+import '../image_editor_page.dart';
 
 /// Several images from the device gallery (each uploaded on selection).
 class GalleryPickerField extends ConsumerStatefulWidget {
@@ -41,14 +42,20 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
     });
     try {
       final room = widget.maxImages - widget.values.length;
-      final picked = (await ref.read(imagePickerServiceProvider).pickMany()).take(room).toList();
+      final picked = (await ref.read(imagePickerServiceProvider).pickMany())
+          .take(room)
+          .toList();
       if (picked.isEmpty) return;
       final repo = ref.read(imageUploadRepositoryProvider);
       final added = <String>[];
       String? firstError;
       for (final p in picked) {
+        if (!mounted) return;
+        final cropped =
+            await openImageEditor(context, p.bytes, suggestedRatio: 16 / 10);
+        if (cropped == null) continue; // skipped by admin
         try {
-          added.add(await repo.uploadImage(bytes: p.bytes, fileName: p.name));
+          added.add(await repo.uploadImage(bytes: cropped, fileName: p.name));
         } on AppFailure catch (e) {
           firstError ??= e.message; // keep the images that did upload
         }
@@ -60,7 +67,9 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'انتخاب یا آپلود تصاویر انجام نشد. دوباره تلاش کنید.');
+      if (mounted)
+        setState(() =>
+            _error = 'انتخاب یا آپلود تصاویر انجام نشد. دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -89,7 +98,7 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
             for (var i = 0; i < widget.values.length; i++)
               SizedBox(
                 width: 104,
-                height: 78,
+                height: 65,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -109,7 +118,8 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
                           onTap: () => _remove(i),
                           child: const Padding(
                             padding: EdgeInsets.all(5),
-                            child: Icon(Icons.close_rounded, size: 16, color: Colors.white),
+                            child: Icon(Icons.close_rounded,
+                                size: 16, color: Colors.white),
                           ),
                         ),
                       ),
@@ -127,7 +137,7 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
                   onTap: _busy ? null : _add,
                   child: Container(
                     width: 104,
-                    height: 78,
+                    height: 65,
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -140,7 +150,8 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
                               height: 22,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(Icons.add_photo_alternate_outlined, color: AppColors.muted),
+                          : const Icon(Icons.add_photo_alternate_outlined,
+                              color: AppColors.muted),
                     ),
                   ),
                 ),
@@ -148,12 +159,14 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
           ],
         ),
         const SizedBox(height: 6),
-        Text('${widget.values.length} از ${widget.maxImages} تصویر', style: t.bodySmall),
+        Text('${widget.values.length} از ${widget.maxImages} تصویر',
+            style: t.bodySmall),
         if (_error != null) ...[
           const SizedBox(height: 4),
           Semantics(
             liveRegion: true,
-            child: Text(_error!, style: t.bodySmall?.copyWith(color: AppColors.error)),
+            child: Text(_error!,
+                style: t.bodySmall?.copyWith(color: AppColors.error)),
           ),
         ],
       ],

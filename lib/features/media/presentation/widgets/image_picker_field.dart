@@ -6,6 +6,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../media_providers.dart';
+import '../image_editor_page.dart';
 
 /// Single image chosen from the device gallery and uploaded immediately.
 /// [onChanged] receives the stored reference (URL / mock-upload id).
@@ -54,14 +55,23 @@ class _ImagePickerFieldState extends ConsumerState<ImagePickerField> {
     try {
       final picked = await ref.read(imagePickerServiceProvider).pickOne();
       if (picked == null) return; // user cancelled
+      if (!mounted) return;
+      final cropped = await openImageEditor(
+        context,
+        picked.bytes,
+        suggestedRatio: widget.aspectRatio,
+      );
+      if (cropped == null) return; // cancelled in editor: nothing is uploaded
       final ref0 = await ref
           .read(imageUploadRepositoryProvider)
-          .uploadImage(bytes: picked.bytes, fileName: picked.name);
+          .uploadImage(bytes: cropped, fileName: picked.name);
       if (mounted) widget.onChanged(ref0);
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'انتخاب یا آپلود تصویر انجام نشد. دوباره تلاش کنید.');
+      if (mounted)
+        setState(() =>
+            _error = 'انتخاب یا آپلود تصویر انجام نشد. دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -97,7 +107,10 @@ class _ImagePickerFieldState extends ConsumerState<ImagePickerField> {
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: error == null ? AppColors.border : AppColors.error),
+                      border: Border.all(
+                          color: error == null
+                              ? AppColors.border
+                              : AppColors.error),
                     ),
                     child: const Center(
                       child: Icon(Icons.add_photo_alternate_outlined,
@@ -142,7 +155,8 @@ class _ImagePickerFieldState extends ConsumerState<ImagePickerField> {
           const SizedBox(height: 6),
           Semantics(
             liveRegion: true,
-            child: Text(error, style: t.bodySmall?.copyWith(color: AppColors.error)),
+            child: Text(error,
+                style: t.bodySmall?.copyWith(color: AppColors.error)),
           ),
         ],
       ],

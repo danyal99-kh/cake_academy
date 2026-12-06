@@ -15,16 +15,18 @@ abstract class ImagePickerService {
 }
 
 class DeviceImagePickerService implements ImagePickerService {
-  DeviceImagePickerService([ImagePicker? picker]) : _picker = picker ?? ImagePicker();
+  DeviceImagePickerService([ImagePicker? picker])
+      : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
 
   // The picker downscales/compresses, so photos straight from a phone camera
   // (often 5-12 MB) stay small enough to upload.
-  static const double _maxSide = 1280;
-  static const int _quality = 78;
+  static const double _maxSide = 1920; // was 1280
+  static const int _quality = 88; // was 78
 
-  Future<PickedImage> _read(XFile f) async => PickedImage(await f.readAsBytes(), f.name);
+  Future<PickedImage> _read(XFile f) async =>
+      PickedImage(await f.readAsBytes(), f.name);
 
   @override
   Future<PickedImage?> pickOne() async {

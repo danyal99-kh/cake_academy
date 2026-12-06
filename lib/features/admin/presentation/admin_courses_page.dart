@@ -242,8 +242,8 @@ class _CourseTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 84,
-                    height: 72,
+                    width: 96,
+                    height: 60,
                     child: AppImage(c.coverImage,
                         borderRadius: BorderRadius.circular(14)),
                   ),

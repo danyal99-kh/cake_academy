@@ -34,7 +34,9 @@ class _ResponsiveWrap extends StatelessWidget {
       return Wrap(
         spacing: gap,
         runSpacing: gap,
-        children: [for (final ch in children) SizedBox(width: itemW, child: ch)],
+        children: [
+          for (final ch in children) SizedBox(width: itemW, child: ch)
+        ],
       );
     });
   }
@@ -113,7 +115,8 @@ class _Tick extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success),
+          const Icon(Icons.check_circle_rounded,
+              size: 20, color: AppColors.success),
           const SizedBox(width: 8),
           Flexible(child: Text(label)),
         ],
@@ -157,8 +160,8 @@ class FeaturedCoursesSection extends ConsumerWidget {
               onRetry: () => ref.invalidate(courseOverviewsProvider),
             ),
             data: (all) {
-              final sorted = [...all]
-                ..sort((a, b) => b.course.createdAt.compareTo(a.course.createdAt));
+              final sorted = [...all]..sort(
+                  (a, b) => b.course.createdAt.compareTo(a.course.createdAt));
               final items = sorted.take(3).toList();
               if (items.isEmpty) {
                 return const EmptyView(
@@ -184,7 +187,12 @@ class CategoriesSection extends StatelessWidget {
     CourseCategory.fondant: Icons.draw_outlined,
     CourseCategory.dessert: Icons.icecream_outlined,
   };
-  static const _colors = [AppColors.pink, AppColors.butter, AppColors.lavender, AppColors.pink];
+  static const _colors = [
+    AppColors.pink,
+    AppColors.butter,
+    AppColors.lavender,
+    AppColors.pink
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +215,8 @@ class CategoriesSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(24),
-                    onTap: () => context.go(AppRoutes.coursesByCategory(cats[i].name)),
+                    onTap: () =>
+                        context.go(AppRoutes.coursesByCategory(cats[i].name)),
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Column(
@@ -286,7 +295,7 @@ class InstructorSection extends ConsumerWidget {
     final desktop = context.isDesktop;
 
     final image = AspectRatio(
-      aspectRatio: desktop ? 4 / 5 : 4 / 3,
+      aspectRatio: 4 / 5,
       child: AppImage(
         ref.watch(academySettingsOrDefaultProvider).instructorImage,
         semanticLabel: 'مربی آموزشگاه',
@@ -296,7 +305,8 @@ class InstructorSection extends ConsumerWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading(eyebrow: 'مربی', title: AcademyInfo.instructorName),
+        const SectionHeading(
+            eyebrow: 'مربی', title: AcademyInfo.instructorName),
         const SizedBox(height: 16),
         // TODO: replace with the real instructor biography.
         Text(
@@ -401,7 +411,8 @@ class TestimonialsSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.format_quote_rounded, size: 32, color: AppColors.pink),
+                      const Icon(Icons.format_quote_rounded,
+                          size: 32, color: AppColors.pink),
                       const SizedBox(height: 8),
                       Text(x.quote, style: t.bodyMedium),
                       const SizedBox(height: 16),
