@@ -44,22 +44,21 @@ def test_public_courses_only_published(course, session):
 def test_admin_delete_course(admin_user, course, session, student):
     from apps.enrollments import services
 
-    c = Client(enforce_csrf_checks=True)
-    token = c.get("/api/v1/auth/csrf/").json()["csrf_token"]
-    c.post(
-        "/api/v1/auth/login/",
-        {"mobile": admin_user.mobile, "password": "Pass1234"},
-        content_type="application/json",
-        HTTP_X_CSRFTOKEN=token,
-    )
-
-    # با ثبت‌نام: حذف نمی‌شود
+    # با ثبت‌نام: بدون تأیید حذف نمی‌شود
     services.create_enrollment(student, course.slug, session.id)
     token = c.get("/api/v1/auth/csrf/").json()["csrf_token"]
     r = c.delete(f"/api/v1/admin/courses/{course.id}/", HTTP_X_CSRFTOKEN=token)
     assert r.status_code == 409
+    assert r.json()["code"] == "has_enrollments"
     assert Course.objects.filter(pk=course.pk).exists()
 
+    # با تأیید (force) حذف می‌شود
+    token = c.get("/api/v1/auth/csrf/").json()["csrf_token"]
+    r = c.delete(
+        f"/api/v1/admin/courses/{course.id}/?force=true", HTTP_X_CSRFTOKEN=token
+    )
+    assert r.status_code == 204
+    assert not Course.objects.filter(pk=course.pk).exists()
     # بدون ثبت‌نام: با گروه‌ها حذف می‌شود
     other = Course.objects.create(
         slug="tmp",

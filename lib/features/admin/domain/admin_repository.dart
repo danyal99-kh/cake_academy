@@ -15,7 +15,7 @@ abstract class AdminRepository {
 
   /// Permanently deletes a course (and its sessions). Throws [ConflictFailure]
   /// when the course has enrollments; archive it instead.
-  Future<void> deleteCourse(String id);
+  Future<void> deleteCourse(String id, {bool force = false});
 
   /// Creates when [course].id is empty, otherwise updates.
   Future<Course> saveCourse(Course course);

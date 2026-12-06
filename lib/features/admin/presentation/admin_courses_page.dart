@@ -54,21 +54,19 @@ class _State extends ConsumerState<AdminCoursesPage> {
   }
 
   Future<void> _delete(AdminCourseItem i) async {
-    if (i.enrollmentCount > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content:
-            Text('این دوره ثبت‌نام دارد و قابل حذف نیست. آن را آرشیو کنید.'),
-      ));
-      return;
-    }
+    final hasEnrollments = i.enrollmentCount > 0;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('حذف دوره'),
         content: Text(
-          'دوره «${i.course.title}»'
-          '${i.sessionCount > 0 ? ' و ${i.sessionCount} گروه آن' : ''}'
-          ' برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.',
+          hasEnrollments
+              ? 'دوره «${i.course.title}» ${i.enrollmentCount} ثبت‌نام دارد. '
+                  'آیا از حذف آن مطمئن هستید؟ '
+                  'با حذف دوره، گروه‌ها و تمام ثبت‌نام‌های آن هم برای همیشه پاک می‌شود و قابل بازگشت نیست.'
+              : 'دوره «${i.course.title}»'
+                  '${i.sessionCount > 0 ? ' و ${i.sessionCount} گروه آن' : ''}'
+                  ' برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.',
         ),
         actions: [
           TextButton(
@@ -81,14 +79,16 @@ class _State extends ConsumerState<AdminCoursesPage> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف کن'),
+            child: Text(hasEnrollments ? 'بله، حذف کن' : 'حذف کن'),
           ),
         ],
       ),
     );
     if (ok != true) return;
     await _run(
-      () => ref.read(adminRepositoryProvider).deleteCourse(i.course.id),
+      () => ref
+          .read(adminRepositoryProvider)
+          .deleteCourse(i.course.id, force: hasEnrollments),
       'دوره حذف شد.',
     );
   }

@@ -92,9 +92,9 @@ class MockAdminRepository implements AdminRepository {
   }
 
   @override
-  Future<void> deleteCourse(String id) async {
+  Future<void> deleteCourse(String id, {bool force = false}) async {
     await _wait();
-    _db.deleteCourse(id);
+    _db.deleteCourse(id, force: force);
   }
 
   @override

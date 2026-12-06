@@ -92,18 +92,27 @@ class AdminCourseDetailView(APIView):
         return Response(CourseSerializer(course).data)
 
     def delete(self, request, pk):
+        # با ثبت‌نام، فقط وقتی حذف می‌شود که کلاینت صراحتاً تأیید کرده باشد
+        force = str(request.query_params.get("force", "")).lower() in (
+            "1",
+            "true",
+            "yes",
+        )
         try:
             with transaction.atomic():
                 course = Course.objects.select_for_update().get(pk=pk)
-                if course.enrollments.exists():
+                enrollments_count = course.enrollments.count()
+                if enrollments_count > 0 and not force:
                     return Response(
                         {
-                            "code": "conflict",
-                            "detail": "این دوره ثبت‌نام دارد و قابل حذف نیست. به‌جای حذف، آن را آرشیو کنید.",
+                            "code": "has_enrollments",
+                            "detail": f"این دوره {enrollments_count} ثبت‌نام دارد. آیا از حذف آن مطمئن هستید؟",
                         },
                         status=status.HTTP_409_CONFLICT,
                     )
                 title, cid = course.title, course.id
+                # ابتدا ثبت‌نام‌ها (رویدادها CASCADE پاک می‌شوند)، بعد گروه‌ها، بعد دوره
+                course.enrollments.all().delete()
                 course.sessions.all().delete()
                 course.delete()
         except Course.DoesNotExist:
@@ -119,7 +128,13 @@ class AdminCourseDetailView(APIView):
                 },
                 status=status.HTTP_409_CONFLICT,
             )
-        log_action(request.user, "course_delete", "course", cid, title)
+        log_action(
+            request.user,
+            "course_delete",
+            "course",
+            cid,
+            f"{title} (enrollments deleted: {enrollments_count})",
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def put(self, request, pk):

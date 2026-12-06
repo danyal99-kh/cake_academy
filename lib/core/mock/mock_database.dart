@@ -400,14 +400,18 @@ class MockDatabase {
   }
 
   /// Only courses without enrollments can be deleted; sessions go with them.
-  void deleteCourse(String id) {
+  /// Courses with enrollments are deleted only when [force] is true
+  /// (the UI asks the admin to confirm first). Sessions and enrollments go too.
+  void deleteCourse(String id, {bool force = false}) {
     final i = _courseIndex(id);
-    if (enrollmentCountForCourse(id) > 0) {
+    if (enrollmentCountForCourse(id) > 0 && !force) {
       throw const ConflictFailure(
-          'این دوره ثبت‌نام دارد و قابل حذف نیست. به‌جای حذف، آن را آرشیو کنید.');
+          'این دوره ثبت‌نام دارد. آیا از حذف آن مطمئن هستید؟');
     }
     courses.removeAt(i);
     _baseSessions.removeWhere((s) => s.courseId == id);
+    _enrollments.removeWhere((e) => e.courseId == id);
+    _save();
     _saveCatalog();
   }
 

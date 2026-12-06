@@ -21,8 +21,12 @@ class RemoteAdminRepository implements AdminRepository {
         return dashboardFromJson(r.data);
       });
   @override
-  Future<void> deleteCourse(String id) => guardApi(() async {
-        await _dio.delete<dynamic>('admin/courses/${_id(id)}/');
+  Future<void> deleteCourse(String id, {bool force = false}) =>
+      guardApi(() async {
+        await _dio.delete<dynamic>(
+          'admin/courses/${_id(id)}/',
+          queryParameters: force ? {'force': 'true'} : null,
+        );
       });
   @override
   Future<List<AdminCourseItem>> getCourses() => guardApi(() async {
