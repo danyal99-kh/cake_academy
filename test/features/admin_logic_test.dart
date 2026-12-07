@@ -161,7 +161,7 @@ void main() {
       expect(db.stats().activeSessions, 7);
     });
 
-    test('enrollment status counters and expiring reservations', () {
+    test('enrollment status counters', () {
       final a = enroll(1);
       enroll(2);
       db.reportPayment(studentId: 'st1', enrollmentId: a.id);
@@ -170,10 +170,6 @@ void main() {
       expect(s.pendingReview, 1);
       expect(s.pendingPayment, 1);
       expect(s.confirmed, 0);
-      expect(s.expiringReservations, 0);
-
-      now = now.add(const Duration(hours: 4, minutes: 30)); // 90 min before 6h expiry
-      expect(db.stats().expiringReservations, 1);
 
       db.approve(a.id);
       s = db.stats();

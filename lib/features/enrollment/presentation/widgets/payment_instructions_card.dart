@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/utils/jalali.dart';
 import '../../../../core/utils/launcher.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/ltr_text.dart';
@@ -10,23 +9,18 @@ import '../../../../shared/widgets/error_banner.dart';
 import '../../../academy/domain/academy_settings.dart';
 import '../../domain/enrollment.dart';
 import '../../domain/telegram_message.dart';
-import 'countdown.dart';
 
 class PaymentInstructionsCard extends StatelessWidget {
   const PaymentInstructionsCard({
     super.key,
     required this.enrollment,
     required this.settings,
-    required this.now,
     required this.onReport,
-    this.onExpired,
   });
 
   final Enrollment enrollment;
   final AcademySettings settings;
-  final DateTime Function() now;
   final VoidCallback onReport;
-  final VoidCallback? onExpired;
 
   @override
   Widget build(BuildContext context) {
@@ -93,26 +87,6 @@ class PaymentInstructionsCard extends StatelessWidget {
                 trailing: copyButton(e.trackingCode, 'کد پیگیری')),
             row('آیدی تلگرام',
                 LtrText(settings.telegramUsername, style: t.bodyMedium, selectable: true)),
-            row(
-              'مهلت پرداخت',
-              Wrap(
-                spacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(DateFormatters.dateTime(e.reservationExpiresAt),
-                      style: t.bodyMedium),
-                  Countdown(
-                    until: e.reservationExpiresAt,
-                    now: now,
-                    onExpired: onExpired,
-                    style: t.bodyMedium?.copyWith(
-                      color: AppColors.error,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,

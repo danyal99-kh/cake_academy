@@ -1,8 +1,7 @@
 import secrets
 import string
-from datetime import timedelta
 
-from django.db import transaction, IntegrityError
+from django.db import transaction
 from django.utils import timezone
 
 from apps.audit.utils import log_action
@@ -21,39 +20,9 @@ def gen_tracking_code():
             return code
 
 
-def expire_stale_enrollments():
-    now = timezone.now()
-    qs = Enrollment.objects.filter(
-        status__in=["pending_payment", "pending_review"],
-    )
-    for e in qs:
-        if e.status == "pending_payment" and e.reservation_expires_at and e.reservation_expires_at <= now:
-            _expire_one(e)
-        elif e.status == "pending_review" and e.review_expires_at and e.review_expires_at <= now:
-            _expire_one(e)
-
-
-def _expire_one(enrollment):
-    with transaction.atomic():
-        e = Enrollment.objects.select_for_update().get(pk=enrollment.pk)
-        if e.status not in ("pending_payment", "pending_review"):
-            return e
-        e.status = "expired"
-        e.save(update_fields=["status", "updated_at"])
-        EnrollmentEvent.objects.create(
-            enrollment=e,
-            status="expired",
-            message="رزرو به دلیل اتمام مهلت منقضی شد.",
-            actor=None,
-        )
-    return e
-
-
 def create_enrollment(student, course_slug, session_id):
     from apps.courses.models import Course
     from apps.sessions.models import CourseSession
-
-    expire_stale_enrollments()
 
     try:
         course = Course.objects.get(slug=course_slug)
@@ -82,7 +51,6 @@ def create_enrollment(student, course_slug, session_id):
     with transaction.atomic():
         session = CourseSession.objects.select_for_update().get(pk=session.pk)
         # re-check window maybe
-        expire_stale_enrollments()
         reserved = Enrollment.objects.filter(session=session, status__in=Enrollment.ACTIVE_STATUSES).count()
         if reserved >= session.capacity:
             raise ValueError(("capacity_full", "ظرفیت این گروه تکمیل شده است."))
@@ -104,7 +72,6 @@ def create_enrollment(student, course_slug, session_id):
             session_title_snapshot=session.title,
             session_start_snapshot=session.start_date,
             session_location_snapshot=session.location,
-            reservation_expires_at=now + timedelta(hours=6),
         )
         EnrollmentEvent.objects.create(
             enrollment=enrollment,
@@ -116,7 +83,6 @@ def create_enrollment(student, course_slug, session_id):
 
 
 def report_payment(enrollment, student):
-    expire_stale_enrollments()
     if enrollment.student_id != student.id:
         raise ValueError(("forbidden", "دسترسی مجاز نیست."))
     # reload
@@ -125,13 +91,8 @@ def report_payment(enrollment, student):
         return enrollment  # idempotent
     if enrollment.status != "pending_payment":
         raise ValueError(("conflict", "وضعیت ثبت‌نام اجازه گزارش پرداخت را نمی‌دهد."))
-    if enrollment.reservation_expires_at <= timezone.now():
-        # expired
-        _expire_one(enrollment)
-        raise ValueError(("conflict", "رزرو منقضی شده است."))
     enrollment.status = "pending_review"
-    enrollment.review_expires_at = timezone.now() + timedelta(hours=24)
-    enrollment.save(update_fields=["status", "review_expires_at", "updated_at"])
+    enrollment.save(update_fields=["status", "updated_at"])
     EnrollmentEvent.objects.create(
         enrollment=enrollment,
         status="pending_review",
@@ -142,13 +103,9 @@ def report_payment(enrollment, student):
 
 
 def approve_enrollment(enrollment, admin):
-    expire_stale_enrollments()
     enrollment = Enrollment.objects.get(pk=enrollment.pk)
     if enrollment.status != "pending_review":
         raise ValueError(("conflict", "فقط ثبت‌نام‌های در انتظار بررسی قابل تأیید هستند."))
-    if enrollment.review_expires_at and enrollment.review_expires_at <= timezone.now():
-        _expire_one(enrollment)
-        raise ValueError(("conflict", "مهلت بررسی به پایان رسیده است."))
     enrollment.status = "confirmed"
     enrollment.save(update_fields=["status", "updated_at"])
     EnrollmentEvent.objects.create(
@@ -162,7 +119,6 @@ def approve_enrollment(enrollment, admin):
 
 
 def reject_enrollment(enrollment, admin):
-    expire_stale_enrollments()
     enrollment = Enrollment.objects.get(pk=enrollment.pk)
     if enrollment.status not in ("pending_payment", "pending_review"):
         raise ValueError(("conflict", "وضعیت ثبت‌نام اجازه رد را نمی‌دهد."))

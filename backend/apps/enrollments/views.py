@@ -45,7 +45,6 @@ class CreateEnrollmentView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        services.expire_stale_enrollments()
         course_slug = request.data.get("course_slug")
         session_id = request.data.get("session_id")
         try:
@@ -61,7 +60,6 @@ class MyEnrollmentsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        services.expire_stale_enrollments()
         qs = Enrollment.objects.filter(student=request.user).order_by("-created_at")
         return Response({"results": EnrollmentSerializer(qs, many=True).data})
 
@@ -70,7 +68,6 @@ class EnrollmentDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        services.expire_stale_enrollments()
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
@@ -84,7 +81,6 @@ class ReportPaymentView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
-        services.expire_stale_enrollments()
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
@@ -103,7 +99,6 @@ class AdminEnrollmentListView(APIView):
     permission_classes = [IsAuthenticated, IsAdminRole]
 
     def get(self, request):
-        services.expire_stale_enrollments()
         qs = Enrollment.objects.all().order_by("-created_at")
         return Response({"results": EnrollmentSerializer(qs, many=True).data})
 
@@ -112,7 +107,6 @@ class AdminEnrollmentDetailView(APIView):
     permission_classes = [IsAuthenticated, IsAdminRole]
 
     def get(self, request, pk):
-        services.expire_stale_enrollments()
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
@@ -124,7 +118,6 @@ class AdminApproveEnrollmentView(APIView):
     permission_classes = [IsAuthenticated, IsAdminRole]
 
     def post(self, request, pk):
-        services.expire_stale_enrollments()
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
@@ -140,7 +133,6 @@ class AdminRejectEnrollmentView(APIView):
     permission_classes = [IsAuthenticated, IsAdminRole]
 
     def post(self, request, pk):
-        services.expire_stale_enrollments()
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
@@ -163,21 +155,8 @@ class AdminDashboardView(APIView):
         from apps.sessions.models import CourseSession
         from .models import Enrollment, EnrollmentEvent
 
-        services.expire_stale_enrollments()
         now = timezone.now()
-        two_hours = now + __import__("datetime").timedelta(hours=2)
         active_sessions = CourseSession.objects.count()
-        expiring = Enrollment.objects.filter(
-            status__in=["pending_payment", "pending_review"],
-        ).filter(
-            # reservation or review expiring within 2h
-        )
-        # compute expiring count
-        expiring_count = 0
-        for e in Enrollment.objects.filter(status__in=["pending_payment", "pending_review"]):
-            dl = e.review_expires_at if e.status == "pending_review" else e.reservation_expires_at
-            if dl and now < dl <= two_hours:
-                expiring_count += 1
 
         activity_qs = EnrollmentEvent.objects.select_related("enrollment", "enrollment__student", "enrollment__course").order_by("-created_at")[:8]
         activity = []
@@ -199,6 +178,6 @@ class AdminDashboardView(APIView):
             "pending_review": Enrollment.objects.filter(status="pending_review").count(),
             "pending_payment": Enrollment.objects.filter(status="pending_payment").count(),
             "confirmed": Enrollment.objects.filter(status="confirmed").count(),
-            "expiring_reservations": expiring_count,
+            "expiring_reservations": 0,
         }
         return Response({"stats": stats, "activity": activity})

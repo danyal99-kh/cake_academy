@@ -143,10 +143,5 @@ REST_FRAMEWORK = {
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://127.0.0.1:6379/0")
 CELERY_TIMEZONE = "UTC"
-CELERY_BEAT_SCHEDULE = {
-    "expire-enrollments-every-minute": {
-        "task": "config.celery.expire_enrollments_task",
-        "schedule": 60.0,
-    },
-}
+CELERY_BEAT_SCHEDULE = {}
 CSRF_FAILURE_VIEW = 'apps.core.views.csrf_failure'

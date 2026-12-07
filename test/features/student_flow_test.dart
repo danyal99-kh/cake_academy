@@ -45,7 +45,7 @@ Future<ProviderContainer> _pump(WidgetTester tester) async {
   return c;
 }
 
-// pumpAndSettle would wait forever on the live countdown timer.
+// pumpAndSettle allows async UI work to complete.
 Future<void> _pumpFor(WidgetTester t, {int ms = 2000}) async {
   for (var i = 0; i < ms ~/ 100; i++) {
     await t.pump(const Duration(milliseconds: 100));

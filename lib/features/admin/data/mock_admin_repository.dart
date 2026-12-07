@@ -35,7 +35,6 @@ class MockAdminRepository implements AdminRepository {
         pendingReview: base.pendingReview,
         pendingPayment: base.pendingPayment,
         confirmed: base.confirmed,
-        expiringReservations: base.expiringReservations,
       ),
       activity: _db.recentActivity(),
     );

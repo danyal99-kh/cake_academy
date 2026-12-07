@@ -45,7 +45,7 @@ void main() {
     expect(e.status, EnrollmentStatus.pendingPayment);
     expect(e.trackingCode, 'CK-7H3KQ9');
     expect(e.studentId, '7');
-    expect(e.reservationExpiresAt.toUtc(), DateTime.utc(2026, 6, 1, 12, 30));
+    expect(e.reservationExpiresAt?.toUtc(), DateTime.utc(2026, 6, 1, 12, 30));
     expect(e.reviewExpiresAt, isNull);
     expect(e.events.single.status, EnrollmentStatus.pendingPayment);
   });

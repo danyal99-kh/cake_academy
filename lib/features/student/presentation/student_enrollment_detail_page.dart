@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/errors/failures.dart';
-import '../../../core/mock/mock_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/jalali.dart';
 import '../../../core/utils/launcher.dart';
@@ -20,7 +19,6 @@ import '../../courses/domain/course.dart';
 import '../../enrollment/domain/enrollment.dart';
 import '../../enrollment/presentation/enrollment_actions.dart';
 import '../../enrollment/presentation/enrollment_providers.dart';
-import '../../enrollment/presentation/widgets/countdown.dart';
 import '../../enrollment/presentation/widgets/enrollment_timeline.dart';
 import '../../enrollment/presentation/widgets/payment_instructions_card.dart';
 import '../../enrollment/presentation/widgets/status_chip.dart';
@@ -34,7 +32,6 @@ class StudentEnrollmentDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(enrollmentProvider(enrollmentId));
     final settingsAsync = ref.watch(academySettingsProvider);
-    final clock = ref.watch(clockProvider);
     final t = Theme.of(context).textTheme;
 
     return StudentShell(
@@ -79,8 +76,6 @@ class StudentEnrollmentDetailPage extends ConsumerWidget {
                   _StatusBlock(
                     enrollment: e,
                     settingsAsync: settingsAsync,
-                    clock: clock,
-                    onExpired: () => refreshEnrollmentData(ref),
                     onReport: () => reportPaymentFlow(context, ref, e),
                   ),
                   const SizedBox(height: 20),
@@ -132,15 +127,11 @@ class _StatusBlock extends StatelessWidget {
   const _StatusBlock({
     required this.enrollment,
     required this.settingsAsync,
-    required this.clock,
-    required this.onExpired,
     required this.onReport,
   });
 
   final Enrollment enrollment;
   final AsyncValue<AcademySettings> settingsAsync;
-  final DateTime Function() clock;
-  final VoidCallback onExpired;
   final VoidCallback onReport;
 
   @override
@@ -156,9 +147,7 @@ class _StatusBlock extends StatelessWidget {
           data: (s) => PaymentInstructionsCard(
             enrollment: e,
             settings: s,
-            now: clock,
             onReport: onReport,
-            onExpired: onExpired,
           ),
         );
       case EnrollmentStatus.pendingReview:
@@ -174,23 +163,7 @@ class _StatusBlock extends StatelessWidget {
                   'فیش شما ثبت شد. ظرفیت برای شما نگه داشته شده و پس از بررسی، نتیجه همین‌جا نمایش داده می‌شود.',
                   style: t.bodyMedium,
                 ),
-                if (e.reviewExpiresAt != null) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text('مهلت بررسی: ${DateFormatters.dateTime(e.reviewExpiresAt!)}',
-                          style: t.bodyMedium),
-                      Countdown(
-                        until: e.reviewExpiresAt!,
-                        now: clock,
-                        onExpired: onExpired,
-                        style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ],
+                
               ],
             ),
           ),
@@ -298,7 +271,6 @@ class _InfoCard extends StatelessWidget {
               ),
             ),
             row('تاریخ ثبت‌نام', Text(DateFormatters.dateTime(e.createdAt), style: t.bodyMedium)),
-            row('انقضای رزرو', Text(DateFormatters.dateTime(e.reservationExpiresAt), style: t.bodyMedium)),
           ],
         ),
       ),

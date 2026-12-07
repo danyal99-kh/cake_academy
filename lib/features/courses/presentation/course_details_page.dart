@@ -556,7 +556,7 @@ class _SummaryCard extends StatelessWidget {
             if (canEnroll) ...[
               const SizedBox(height: 10),
               Text(
-                'پس از ثبت‌نام، ظرفیت به‌مدت ۶ ساعت برای شما رزرو می‌شود.',
+                ' ثبت‌نام خود را در گروه ثبت کنید و فیش پرداخت را در تلگرام ارسال کنید.',
                 style: t.bodySmall,
                 textAlign: TextAlign.center,
               ),

@@ -197,9 +197,6 @@ class _Body extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text('این فیش منتظر بررسی شماست', style: t.titleMedium),
-                  if (e.reviewExpiresAt != null)
-                    Text('مهلت بررسی: ${DateFormatters.dateTime(e.reviewExpiresAt!)}',
-                        style: t.bodySmall),
                   const SizedBox(height: 12),
                   AppButton(
                     key: const Key('approve-payment'),

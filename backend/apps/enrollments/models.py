@@ -33,7 +33,7 @@ class Enrollment(models.Model):
     session_location_snapshot = models.CharField(max_length=300, blank=True, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
-    reservation_expires_at = models.DateTimeField()
+    reservation_expires_at = models.DateTimeField(null=True, blank=True)
     review_expires_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 

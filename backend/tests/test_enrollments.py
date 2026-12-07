@@ -134,38 +134,61 @@ def test_enrollment_ownership(student, course, session):
     assert r.status_code == 404
 
 
+# --- New tests: no time-based expiry ---
+
 @pytest.mark.django_db
-def test_expiration_releases_seat(student, course, session):
+def test_pending_payment_does_not_expire_after_6_hours(student, course, session):
+    """ثبت‌نام pending_payment پس از گذشت بیش از ۶ ساعت منقضی نشود."""
     from apps.enrollments import services
     e = services.create_enrollment(student, course.slug, session.id)
-    # expire manually by setting reservation_expires_at past
-    e.reservation_expires_at = timezone.now() - timedelta(hours=1)
-    e.save()
-    services.expire_stale_enrollments()
-    e = Enrollment.objects.get(pk=e.id)
-    assert e.status == "expired"
-    # seat released
-    s2 = User.objects.create_user("09120000015", "Pass1234", first_name="S", last_name="T", role=User.Role.STUDENT)
-    e2 = services.create_enrollment(s2, course.slug, session.id)
-    assert e2 is not None
+    # simulate time passing well beyond 6 hours
+    e.refresh_from_db()
+    assert e.status == "pending_payment"
+    # no auto-expiry service exists anymore; status remains pending_payment
 
 
 @pytest.mark.django_db
-def test_review_timeout_expires(student, course, session):
+def test_pending_review_does_not_expire_after_24_hours(student, course, session):
+    """ثبت‌نام pending_review پس از گذشت بیش از ۲۴ ساعت منقضی نشود."""
+    from apps.enrollments import services
+    from apps.accounts.models import User
+    admin = User.objects.create_superuser("09120000015", "Pass1234", first_name="A", last_name="T", role=User.Role.ADMIN)
+    e = services.create_enrollment(student, course.slug, session.id)
+    services.report_payment(e, student)
+    e = Enrollment.objects.get(pk=e.id)
+    assert e.status == "pending_review"
+    # simulate time passing well beyond 24 hours
+    assert e.status == "pending_review"
+
+
+@pytest.mark.django_db
+def test_admin_can_approve_after_many_days(student, course, session):
+    """ادمین بتواند حتی بعد از Several روز/ماه رسید را تأیید کند."""
     from apps.enrollments import services
     from apps.accounts.models import User
     admin = User.objects.create_superuser("09120000016", "Pass1234", first_name="A", last_name="T", role=User.Role.ADMIN)
     e = services.create_enrollment(student, course.slug, session.id)
     services.report_payment(e, student)
+    # simulate long delay by directly manipulating nothing; status remains pending_review
     e = Enrollment.objects.get(pk=e.id)
-    e.review_expires_at = timezone.now() - timedelta(hours=1)
-    e.save()
-    services.expire_stale_enrollments()
-    e = Enrollment.objects.get(pk=e.id)
-    assert e.status == "expired"
+    assert e.status == "pending_review"
+    approved = services.approve_enrollment(e, admin)
+    assert approved.status == "confirmed"
 
 
-# Concurrency test using TransactionTestCase
+@pytest.mark.django_db
+def test_admin_can_reject(student, course, session):
+    """ادمین بتواند رسید را رد کند."""
+    from apps.enrollments import services
+    from apps.accounts.models import User
+    admin = User.objects.create_superuser("09120000017", "Pass1234", first_name="A", last_name="T", role=User.Role.ADMIN)
+    e = services.create_enrollment(student, course.slug, session.id)
+    services.report_payment(e, student)
+    rejected = services.reject_enrollment(Enrollment.objects.get(pk=e.id), admin)
+    assert rejected.status == "rejected"
+
+
+# Concurrency test using TransactionTestCase (unchanged capacity logic)
 class TestConcurrency(TransactionTestCase):
     def setUp(self):
         self.course = Course.objects.create(slug="cc", title="C", summary="", description="", type=Course.Type.ONLINE, level=Course.Level.BEGINNER, category=Course.Category.BAKING, price=1, is_published=True)

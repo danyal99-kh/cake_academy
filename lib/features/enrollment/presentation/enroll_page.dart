@@ -199,11 +199,6 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
                     : null,
               ),
             ),
-        const SizedBox(height: 12),
-        const InfoBanner(
-          'پس از ثبت درخواست، ظرفیت به‌مدت ۶ ساعت برای شما رزرو می‌شود. در این مدت مبلغ را واریز و فیش را در تلگرام ارسال کنید، سپس دکمه «فیش را ارسال کردم» را بزنید. در غیر این صورت رزرو لغو می‌شود.',
-          icon: Icons.timer_outlined,
-        ),
         const SizedBox(height: 20),
         if (_error != null)
           ErrorBanner(

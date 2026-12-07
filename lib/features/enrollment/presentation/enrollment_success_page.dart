@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/errors/failures.dart';
-import '../../../core/mock/mock_providers.dart';
-import '../../../core/utils/jalali.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../shared/widgets/error_banner.dart';
@@ -27,7 +25,6 @@ class EnrollmentSuccessPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final enrollmentAsync = ref.watch(enrollmentProvider(enrollmentId));
     final settingsAsync = ref.watch(academySettingsProvider);
-    final clock = ref.watch(clockProvider);
     final t = Theme.of(context).textTheme;
 
     return PublicScaffold(
@@ -78,9 +75,7 @@ class EnrollmentSuccessPage extends ConsumerWidget {
                       data: (settings) => PaymentInstructionsCard(
                         enrollment: e,
                         settings: settings,
-                        now: clock,
                         onReport: () => reportPaymentFlow(context, ref, e),
-                        onExpired: () => refreshEnrollmentData(ref),
                       ),
                     )
                   else
@@ -124,7 +119,7 @@ class _StatusSummary extends StatelessWidget {
     final e = enrollment;
     final text = switch (e.status) {
       EnrollmentStatus.pendingReview =>
-        'ارسال فیش شما ثبت شد و در انتظار بررسی آموزشگاه است.${e.reviewExpiresAt == null ? '' : ' مهلت بررسی تا ${DateFormatters.dateTime(e.reviewExpiresAt!)}'}',
+        'ارسال فیش شما ثبت شد و در انتظار بررسی آموزشگاه است.',
       EnrollmentStatus.confirmed => 'پرداخت شما تأیید شد و ثبت‌نام قطعی است.',
       EnrollmentStatus.rejected => 'پرداخت شما تأیید نشد و رزرو لغو شد.',
       EnrollmentStatus.expired => 'مهلت این ثبت‌نام تمام شد و رزرو لغو شد.',

@@ -35,8 +35,6 @@ class MockDatabase {
     _loadEnrollments();
   }
 
-  static const reservationDuration = Duration(hours: 6);
-  static const reviewDuration = Duration(hours: 24);
   static const _enrollmentsKey = 'mock_enrollments_v1';
   static const _catalogKey = 'mock_catalog_v1';
   static const _settingsKey = 'mock_settings_v1';
@@ -69,56 +67,12 @@ class MockDatabase {
     );
   }
 
-  // ---------- expiry rules ----------
-  /// 6h without a receipt report, or 24h without review => EXPIRED.
-  void evaluateExpirations() {
-    final now = _clock();
-    var changed = false;
-    for (var i = 0; i < _enrollments.length; i++) {
-      final e = _enrollments[i];
-      if (e.status == EnrollmentStatus.pendingPayment &&
-          !now.isBefore(e.reservationExpiresAt)) {
-        _enrollments[i] = e.copyWith(
-          status: EnrollmentStatus.expired,
-          events: [
-            ...e.events,
-            EnrollmentEvent(
-              at: e.reservationExpiresAt,
-              status: EnrollmentStatus.expired,
-              message:
-                  'فیش در مهلت ۶ ساعته ارسال نشد؛ رزرو لغو و ظرفیت آزاد شد.',
-            ),
-          ],
-        );
-        changed = true;
-      } else if (e.status == EnrollmentStatus.pendingReview &&
-          e.reviewExpiresAt != null &&
-          !now.isBefore(e.reviewExpiresAt!)) {
-        _enrollments[i] = e.copyWith(
-          status: EnrollmentStatus.expired,
-          events: [
-            ...e.events,
-            EnrollmentEvent(
-              at: e.reviewExpiresAt!,
-              status: EnrollmentStatus.expired,
-              message:
-                  'بررسی در مهلت ۲۴ ساعته انجام نشد؛ رزرو لغو و ظرفیت آزاد شد.',
-            ),
-          ],
-        );
-        changed = true;
-      }
-    }
-    if (changed) _save();
-  }
-
   // ---------- sessions (capacity derived) ----------
   int _activeCount(String sessionId) => _enrollments
       .where((e) => e.sessionId == sessionId && e.status.isActive)
       .length;
 
   List<CourseSession> sessions() {
-    evaluateExpirations();
     return [
       for (final s in _baseSessions)
         s.copyWith(reservedCount: s.reservedCount + _activeCount(s.id)),
@@ -127,12 +81,10 @@ class MockDatabase {
 
   // ---------- enrollments ----------
   List<Enrollment> allEnrollments() {
-    evaluateExpirations();
     return List.unmodifiable(_enrollments);
   }
 
   List<Enrollment> enrollmentsFor(String studentId) {
-    evaluateExpirations();
     final list = _enrollments.where((e) => e.studentId == studentId).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list;
@@ -147,7 +99,6 @@ class MockDatabase {
   }
 
   Enrollment enrollmentById(String id, {String? studentId}) {
-    evaluateExpirations();
     return _enrollments[_indexOf(id, studentId: studentId)];
   }
 
@@ -169,7 +120,6 @@ class MockDatabase {
     required String courseSlug,
     required String sessionId,
   }) {
-    evaluateExpirations();
     final now = _clock();
 
     final course = courses
@@ -213,13 +163,13 @@ class MockDatabase {
       sessionLocation: session.location,
       price: course.price,
       createdAt: now,
-      reservationExpiresAt: now.add(reservationDuration),
+      reservationExpiresAt: null,
       status: EnrollmentStatus.pendingPayment,
       events: [
         EnrollmentEvent(
           at: now,
           status: EnrollmentStatus.pendingPayment,
-          message: 'درخواست ثبت‌نام ثبت شد و ظرفیت به‌مدت ۶ ساعت رزرو شد.',
+          message: 'درخواست ثبت‌نام ثبت شد و در انتظار پرداخت است.',
         ),
       ],
     );
@@ -234,7 +184,6 @@ class MockDatabase {
     required String studentId,
     required String enrollmentId,
   }) {
-    evaluateExpirations();
     final i = _indexOf(enrollmentId, studentId: studentId);
     final e = _enrollments[i];
     switch (e.status) {
@@ -244,7 +193,7 @@ class MockDatabase {
         final now = _clock();
         final updated = e.copyWith(
           status: EnrollmentStatus.pendingReview,
-          reviewExpiresAt: now.add(reviewDuration),
+          reviewExpiresAt: null,
           events: [
             ...e.events,
             EnrollmentEvent(
@@ -268,7 +217,6 @@ class MockDatabase {
   }
 
   Enrollment _review(String id, EnrollmentStatus target, String message) {
-    evaluateExpirations();
     final i = _indexOf(id);
     final e = _enrollments[i];
     if (e.status != EnrollmentStatus.pendingReview) {
@@ -426,7 +374,6 @@ class MockDatabase {
       base.copyWith(reservedCount: base.reservedCount + _activeCount(base.id));
 
   CourseSession saveSession(CourseSession s) {
-    evaluateExpirations();
     if (!courses.any((c) => c.id == s.courseId)) {
       throw const NotFoundFailure('دوره انتخاب‌شده پیدا نشد.');
     }
@@ -487,22 +434,11 @@ class MockDatabase {
 
   // ---------- admin: stats + activity ----------
   AdminStats stats() {
-    evaluateExpirations();
     final now = _clock();
-    final soon = now.add(const Duration(hours: 2));
     final publishedIds = courses
         .where((c) => c.isPublished && !c.isArchived)
         .map((c) => c.id)
         .toSet();
-
-    bool expiringSoon(Enrollment e) {
-      final t = e.status == EnrollmentStatus.pendingPayment
-          ? e.reservationExpiresAt
-          : (e.status == EnrollmentStatus.pendingReview
-              ? e.reviewExpiresAt
-              : null);
-      return t != null && t.isAfter(now) && !t.isAfter(soon);
-    }
 
     int count(EnrollmentStatus st) =>
         _enrollments.where((e) => e.status == st).length;
@@ -519,12 +455,10 @@ class MockDatabase {
       pendingReview: count(EnrollmentStatus.pendingReview),
       pendingPayment: count(EnrollmentStatus.pendingPayment),
       confirmed: count(EnrollmentStatus.confirmed),
-      expiringReservations: _enrollments.where(expiringSoon).length,
     );
   }
 
   List<ActivityItem> recentActivity({int limit = 8}) {
-    evaluateExpirations();
     final items = <ActivityItem>[
       for (final e in _enrollments)
         for (final ev in e.events)

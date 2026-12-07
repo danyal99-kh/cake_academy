@@ -29,10 +29,10 @@ void main() {
     db = MockDatabase(clock: () => now);
   });
 
-  test('creates a PENDING_PAYMENT enrollment with a 6h reservation', () {
+  test('creates a PENDING_PAYMENT enrollment without a reservation deadline', () {
     final e = enroll(1);
     expect(e.status, EnrollmentStatus.pendingPayment);
-    expect(e.reservationExpiresAt, now.add(const Duration(hours: 6)));
+    expect(e.reservationExpiresAt, isNull);
     expect(e.trackingCode, matches(RegExp(r'^CK-[A-Z2-9]{6}$')));
     expect(reserved('s1'), 8);
   });
@@ -63,20 +63,15 @@ void main() {
     );
   });
 
-  test('no receipt report within 6h => EXPIRED and capacity released', () {
+  test('no receipt report within 6h does NOT expire (no time limit)', () {
     final e = enroll(1);
-    now = now.add(const Duration(hours: 5, minutes: 59));
+    now = now.add(const Duration(hours: 10));
     expect(db.enrollmentById(e.id).status, EnrollmentStatus.pendingPayment);
     expect(reserved('s1'), 8);
 
-    now = now.add(const Duration(minutes: 2));
-    final expired = db.enrollmentById(e.id);
-    expect(expired.status, EnrollmentStatus.expired);
-    expect(reserved('s1'), 7);
-    expect(expired.events.last.status, EnrollmentStatus.expired);
-
-    // The student can enroll again after expiry.
-    expect(enroll(1).status, EnrollmentStatus.pendingPayment);
+    // The student can still report payment after 6h.
+    final r = db.reportPayment(studentId: 'st1', enrollmentId: e.id);
+    expect(r.status, EnrollmentStatus.pendingReview);
   });
 
   test('reporting payment moves to PENDING_REVIEW and never approves', () {
@@ -85,32 +80,28 @@ void main() {
     final r = db.reportPayment(studentId: 'st1', enrollmentId: e.id);
     expect(r.status, EnrollmentStatus.pendingReview);
     expect(r.status, isNot(EnrollmentStatus.confirmed));
-    expect(r.reviewExpiresAt, now.add(const Duration(hours: 24)));
+    expect(r.reviewExpiresAt, isNull);
     expect(reserved('s1'), 8);
 
-    // The 6h reservation timer no longer applies once reported.
-    now = now.add(const Duration(hours: 10));
+    // The 24h review timer no longer applies once reported.
+    now = now.add(const Duration(hours: 30));
     expect(db.enrollmentById(e.id).status, EnrollmentStatus.pendingReview);
   });
 
-  test('reporting payment after the 6h window fails', () {
+  test('reporting payment never fails due to a time window', () {
     final e = enroll(1);
-    now = now.add(const Duration(hours: 7));
-    expect(
-      () => db.reportPayment(studentId: 'st1', enrollmentId: e.id),
-      throwsA(isA<ConflictFailure>()),
-    );
-    expect(db.enrollmentById(e.id).status, EnrollmentStatus.expired);
+    now = now.add(const Duration(days: 30));
+    // Should not throw; no expiry window exists anymore.
+    final r = db.reportPayment(studentId: 'st1', enrollmentId: e.id);
+    expect(r.status, EnrollmentStatus.pendingReview);
   });
 
-  test('review not done within 24h => EXPIRED and capacity released', () {
+  test('review not done within 24h does NOT expire (no time limit)', () {
     final e = enroll(1);
     db.reportPayment(studentId: 'st1', enrollmentId: e.id);
-    now = now.add(const Duration(hours: 23));
+    now = now.add(const Duration(days: 10));
     expect(db.enrollmentById(e.id).status, EnrollmentStatus.pendingReview);
-    now = now.add(const Duration(hours: 2));
-    expect(db.enrollmentById(e.id).status, EnrollmentStatus.expired);
-    expect(reserved('s1'), 7);
+    expect(reserved('s1'), 8);
   });
 
   test('approve => CONFIRMED keeps the seat; reject => REJECTED releases it', () {

@@ -76,13 +76,14 @@ class Enrollment {
   final String? sessionLocation;
   final int price;
   final DateTime createdAt;
-  final DateTime reservationExpiresAt;
+  final DateTime? reservationExpiresAt;
   final DateTime? reviewExpiresAt;
   final EnrollmentStatus status;
   final List<EnrollmentEvent> events;
 
   Enrollment copyWith({
     EnrollmentStatus? status,
+    DateTime? reservationExpiresAt,
     DateTime? reviewExpiresAt,
     List<EnrollmentEvent>? events,
   }) =>
@@ -102,7 +103,7 @@ class Enrollment {
         sessionLocation: sessionLocation,
         price: price,
         createdAt: createdAt,
-        reservationExpiresAt: reservationExpiresAt,
+        reservationExpiresAt: reservationExpiresAt ?? this.reservationExpiresAt,
         reviewExpiresAt: reviewExpiresAt ?? this.reviewExpiresAt,
         status: status ?? this.status,
         events: events ?? this.events,
@@ -124,7 +125,7 @@ class Enrollment {
         'sessionLocation': sessionLocation,
         'price': price,
         'createdAt': createdAt.toIso8601String(),
-        'reservationExpiresAt': reservationExpiresAt.toIso8601String(),
+        'reservationExpiresAt': reservationExpiresAt?.toIso8601String(),
         'reviewExpiresAt': reviewExpiresAt?.toIso8601String(),
         'status': status.name,
         'events': events.map((e) => e.toJson()).toList(),
@@ -146,7 +147,9 @@ class Enrollment {
         sessionLocation: j['sessionLocation'] as String?,
         price: j['price'] as int,
         createdAt: DateTime.parse(j['createdAt'] as String),
-        reservationExpiresAt: DateTime.parse(j['reservationExpiresAt'] as String),
+        reservationExpiresAt: j['reservationExpiresAt'] == null
+            ? null
+            : DateTime.parse(j['reservationExpiresAt'] as String),
         reviewExpiresAt: j['reviewExpiresAt'] == null
             ? null
             : DateTime.parse(j['reviewExpiresAt'] as String),

@@ -1,11 +1,8 @@
 from django.core.management.base import BaseCommand
 
-from apps.enrollments import services
-
 
 class Command(BaseCommand):
-    help = "Expire stale enrollments"
+    help = "No-op: enrollment expiry has been removed. Pending enrollments never auto-expire."
 
     def handle(self, *args, **options):
-        services.expire_stale_enrollments()
-        self.stdout.write("done")
+        self.stdout.write("enrollment expiry is disabled; nothing to do.")

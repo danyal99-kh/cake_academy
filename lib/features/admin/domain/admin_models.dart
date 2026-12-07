@@ -9,7 +9,6 @@ class AdminStats {
     required this.pendingReview,
     required this.pendingPayment,
     required this.confirmed,
-    required this.expiringReservations,
   });
 
   final int totalCourses;
@@ -23,9 +22,6 @@ class AdminStats {
   /// Reserved, receipt not yet reported.
   final int pendingPayment;
   final int confirmed;
-
-  /// Active reservations/reviews that expire within 2 hours.
-  final int expiringReservations;
 }
 
 class ActivityItem {

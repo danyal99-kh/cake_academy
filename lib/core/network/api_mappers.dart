@@ -172,7 +172,9 @@ Enrollment enrollmentFromJson(dynamic data) {
     sessionLocation: j['session_location'] as String?,
     price: j['price'] as int,
     createdAt: _dt(j['created_at']),
-    reservationExpiresAt: _dt(j['reservation_expires_at']),
+    reservationExpiresAt: j['reservation_expires_at'] == null
+        ? null
+        : _dt(j['reservation_expires_at']),
     reviewExpiresAt: _dtOrNull(j['review_expires_at']),
     status: enrollmentStatusFromApi(j['status'] as String),
     events: [
@@ -237,7 +239,6 @@ DashboardData dashboardFromJson(dynamic data) {
       pendingReview: s['pending_review'] as int,
       pendingPayment: s['pending_payment'] as int,
       confirmed: s['confirmed'] as int,
-      expiringReservations: s['expiring_reservations'] as int,
     ),
     activity: [
       for (final a in (j['activity'] as List<dynamic>))

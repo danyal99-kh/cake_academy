@@ -27,7 +27,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
     session_location = serializers.CharField(read_only=True, allow_null=True)
     price = serializers.IntegerField(source="price_snapshot", read_only=True)
     created_at = serializers.DateTimeField(read_only=True)
-    reservation_expires_at = serializers.DateTimeField(read_only=True)
+    reservation_expires_at = serializers.DateTimeField(read_only=True, allow_null=True)
     review_expires_at = serializers.DateTimeField(read_only=True, allow_null=True)
     status = serializers.CharField(read_only=True)
     events = EnrollmentEventSerializer(many=True, read_only=True)
