@@ -17,10 +17,14 @@ class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
 
   static const _values = [
-    (Icons.menu_book_outlined, 'اصول قبل از تقلید', 'دلیل هر مرحله را توضیح می‌دهیم تا بتوانید خودتان مشکل را تشخیص دهید.'),
-    (Icons.handyman_outlined, 'تمرین عملی', 'بیشتر زمان کلاس صرف کار با دست و دریافت بازخورد مستقیم می‌شود.'),
-    (Icons.diversity_1_outlined, 'ظرفیت محدود', 'گروه‌های کوچک، توجه بیشتر و محیط راحت برای پرسیدن.'),
-    (Icons.verified_outlined, 'شفافیت', 'برنامه، شهریه و ظرفیت هر گروه از ابتدا مشخص است.'),
+    (Icons.menu_book_outlined, 'اصول قبل از تقلید',
+      'دلیل هر مرحله را توضیح می‌دهم تا بتوانید خودتان مشکل را تشخیص دهید.'),
+    (Icons.handyman_outlined, 'تمرین عملی',
+      'بیشتر زمان کلاس صرف کار با دست و دریافت بازخورد مستقیم می‌شود.'),
+    (Icons.diversity_1_outlined, 'گروه‌های کوچک',
+      'تعداد ثبت‌جان‌های محدود، توجه بیشتر و محیط راحت برای پرسیدن.'),
+    (Icons.verified_outlined, 'شفافیت',
+      'برنامه، شهریه و ظرفیت هر گروه از ابتدا مشخص است.'),
   ];
 
   @override
@@ -32,8 +36,8 @@ class AboutPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading(
-          eyebrow: 'درباره آموزشگاه',
-          title: 'آموزشگاه ${AcademyInfo.name}',
+          eyebrow: 'درباره کیک سروه',
+          title: 'آموزشگاه کیک سروه',
         ),
         const SizedBox(height: 16),
         Text(
@@ -43,7 +47,7 @@ class AboutPage extends ConsumerWidget {
         const SizedBox(height: 12),
         // TODO: replace with the real academy story.
         Text(
-          'متن معرفی کامل آموزشگاه را می‌توانید در همین بخش جایگزین کنید.',
+          'متن معرفی کامل کیک سروه را می‌توانید در همین بخش جایگزین کنید.',
           style: t.bodySmall,
         ),
       ],
@@ -81,7 +85,7 @@ class AboutPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionHeading(title: 'اصولی که به آن‌ها پایبندیم'),
+                const SectionHeading(title: 'اصولی که به آن‌ها پایبندم'),
                 const SizedBox(height: 24),
                 Wrap(
                   spacing: 20,
@@ -130,7 +134,7 @@ class AboutPage extends ConsumerWidget {
                       onPressed: () => context.go(AppRoutes.courses),
                     ),
                     AppButton(
-                      label: 'تماس با ما',
+                      label: 'تماس با من',
                       variant: AppButtonVariant.secondary,
                       onPressed: () => context.go(AppRoutes.contact),
                     ),

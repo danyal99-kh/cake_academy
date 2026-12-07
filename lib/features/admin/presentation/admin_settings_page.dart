@@ -114,7 +114,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'خطای غیرمنتظره‌ای رخ داد.');
+      if (mounted) setState(() => _error = 'متأسفانه تنظیمات ذخیره نشد. لطفاً دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -135,12 +135,12 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_error != null) ErrorBanner(_error!),
-          section('اطلاعات آموزشگاه'),
+          section('اطلاعات کیک سروه'),
           TextFormField(
             key: const Key('settings-name'),
             controller: _name,
-            validator: (v) => Validators.required(v, 'نام آموزشگاه'),
-            decoration: const InputDecoration(labelText: 'نام آموزشگاه'),
+            validator: (v) => Validators.required(v, 'نام کیک سروه'),
+            decoration: const InputDecoration(labelText: 'نام کیک سروه'),
           ),
           gap,
           TextFormField(
@@ -158,14 +158,14 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             maxLines: 4,
             decoration: const InputDecoration(labelText: 'نشانی'),
           ),
-          section('راه‌های ارتباطی'),
+          section('راه‌های ارتباطی من'),
           TextFormField(
             controller: _phone,
             validator: Validators.mobile,
             keyboardType: TextInputType.phone,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,
-            decoration: const InputDecoration(labelText: 'تلفن تماس (موبایل)'),
+            decoration: const InputDecoration(labelText: 'تلفن تماس من (موبایل)'),
           ),
           gap,
           TextFormField(
@@ -174,9 +174,9 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             validator: Validators.telegramUsername,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,
-            decoration: const InputDecoration(labelText: 'آیدی تلگرام', hintText: '@username'),
+            decoration: const InputDecoration(labelText: 'آیدی تلگرام من', hintText: '@username'),
           ),
-          section('اطلاعات پرداخت'),
+          section('اطلاعات پرداخت من'),
           TextFormField(
             key: const Key('settings-card'),
             controller: _card,
@@ -185,18 +185,18 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,
             decoration: const InputDecoration(
-              labelText: 'شماره کارت (۱۶ رقم)',
-              helperText: 'به هنرجو برای واریز نمایش داده می‌شود',
+              labelText: 'شماره کارت من (۱۶ رقم)',
+              helperText: 'برای هنرجو برای واریز نمایش داده می‌شود',
             ),
           ),
           gap,
           TextFormField(
             key: const Key('settings-holder'),
             controller: _holder,
-            validator: (v) => Validators.required(v, 'نام صاحب کارت'),
-            decoration: const InputDecoration(labelText: 'نام صاحب کارت'),
+            validator: (v) => Validators.required(v, 'نام من'),
+            decoration: const InputDecoration(labelText: 'نام من'),
           ),
-          section('شبکه‌های اجتماعی'),
+          section('شبکه‌های اجتماعی من'),
           TextFormField(
             controller: _instagram,
             textDirection: TextDirection.ltr,
@@ -210,7 +210,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             textAlign: TextAlign.left,
             decoration: const InputDecoration(labelText: 'لینک کانال تلگرام (اختیاری)'),
           ),
-          section('تصاویر سایت'),
+          section('تصاویر سایت من'),
           Text(
             'تصاویر را از گالری گوشی انتخاب کنید. بعد از انتخاب، با «ذخیره تنظیمات» در سایت اعمال می‌شوند.',
             style: t.bodySmall,

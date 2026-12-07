@@ -101,7 +101,7 @@ class _State extends ConsumerState<AdminEnrollmentsPage> {
               if (list.isEmpty) {
                 return EmptyView(
                   icon: Icons.inbox_outlined,
-                  title: all.isEmpty ? 'هنوز ثبت‌نامی انجام نشده' : 'موردی پیدا نشد',
+                  title: all.isEmpty ? 'هنوز ثبت‌جانی انجام نشده' : 'موردی پیدا نشد',
                   message: all.isEmpty ? null : 'جستجو یا فیلتر را تغییر دهید.',
                 );
               }

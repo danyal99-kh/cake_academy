@@ -30,7 +30,7 @@ class RegisterView(APIView):
         except Exception:
             mobile = None
         if mobile and User.objects.filter(mobile=mobile).exists():
-            return Response({"code": "conflict", "detail": "این شماره موبایل قبلاً ثبت شده است."}, status=status.HTTP_409_CONFLICT)
+            return Response({"code": "conflict", "detail": "این شماره موبایل قبلاً ثبت شده است. برای ورود، از دکمه ورود استفاده کنید."}, status=status.HTTP_409_CONFLICT)
         ser = RegisterSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         user = ser.save()
@@ -84,6 +84,6 @@ class StudentCountView(APIView):
 
     def get(self, request):
         if not getattr(request.user, "is_admin", False):
-            return Response({"code": "forbidden", "detail": "دسترسی مجاز نیست."}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"code": "forbidden", "detail": "شما دسترسی به این بخش را ندارید."}, status=status.HTTP_403_FORBIDDEN)
         count = User.objects.filter(role=User.Role.STUDENT).count()
         return Response({"count": count})

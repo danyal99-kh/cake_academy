@@ -10,7 +10,7 @@ enum AdminTab {
   dashboard('داشبورد', Icons.dashboard_outlined, Icons.dashboard_rounded, AppRoutes.adminDashboard),
   courses('دوره‌ها', Icons.cake_outlined, Icons.cake_rounded, AppRoutes.adminCourses),
   sessions('جلسات', Icons.event_outlined, Icons.event_rounded, AppRoutes.adminSessions),
-  enrollments('ثبت‌نام‌ها', Icons.receipt_long_outlined, Icons.receipt_long_rounded, AppRoutes.adminEnrollments),
+  enrollments('ثبت‌جان‌ها', Icons.receipt_long_outlined, Icons.receipt_long_rounded, AppRoutes.adminEnrollments),
   settings('تنظیمات', Icons.settings_outlined, Icons.settings_rounded, AppRoutes.adminSettings);
 
   const AdminTab(this.label, this.icon, this.selectedIcon, this.route);
@@ -22,6 +22,8 @@ enum AdminTab {
 
 /// Mobile-first admin frame: bottom NavigationBar on phones, NavigationRail
 /// from 840px up. Content scrolls and is centered with a max width.
+/// If [onRefresh] is provided, the scrollable body is wrapped in a
+/// [RefreshIndicator] for pull-to-refresh on mobile.
 class AdminShell extends ConsumerWidget {
   const AdminShell({
     super.key,
@@ -30,6 +32,7 @@ class AdminShell extends ConsumerWidget {
     required this.child,
     this.floatingActionButton,
     this.onBack,
+    this.onRefresh,
   });
 
   final AdminTab current;
@@ -40,6 +43,9 @@ class AdminShell extends ConsumerWidget {
   /// When set, shows a back arrow (used by detail/form pages).
   final VoidCallback? onBack;
 
+  /// Pull-to-refresh callback. Invalidates Riverpod providers and fetches fresh data.
+  final RefreshCallback? onRefresh;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final wide = MediaQuery.sizeOf(context).width >= 840;
@@ -47,7 +53,7 @@ class AdminShell extends ConsumerWidget {
 
     void select(int i) => context.go(AdminTab.values[i].route);
 
-    final body = SingleChildScrollView(
+    final scrollable = SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(16, 16, 16, floatingActionButton == null ? 24 : 96),
       child: Align(
         alignment: Alignment.topCenter,
@@ -57,6 +63,14 @@ class AdminShell extends ConsumerWidget {
         ),
       ),
     );
+
+    final body = onRefresh != null
+        ? RefreshIndicator(
+            onRefresh: onRefresh!,
+            color: AppColors.pink,
+            child: scrollable,
+          )
+        : scrollable;
 
     return Scaffold(
       appBar: AppBar(

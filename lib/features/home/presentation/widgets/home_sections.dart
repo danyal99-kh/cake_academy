@@ -62,12 +62,12 @@ class IntroSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading(
-          eyebrow: 'درباره ${AcademyInfo.name}',
+          eyebrow: 'درباره کیک سروه',
           title: 'جایی که شیرینی‌پزی جدی گرفته می‌شود',
         ),
         const SizedBox(height: 16),
         Text(
-          'ما معتقدیم کیک خوب از اصول درست شروع می‌شود. در آموزشگاه ما هر مهارت، از پخت تا تزئین، با توضیح دلیل هر مرحله و تمرین عملی یاد داده می‌شود تا فقط تقلید نکنید، بلکه بتوانید خودتان طراحی کنید.',
+          'من معتقدم کیک خوب از اصول درست شروع می‌شود. در آموزشگاه من هر مهارت، از پخت تا تزئین، با توضیح دلیل هر مرحله و تمرین عملی یاد داده می‌شود تا فقط تقلید نکنید، بلکه بتوانید خودتان طراحی کنید.',
           style: t.bodyLarge,
         ),
         const SizedBox(height: 20),
@@ -252,7 +252,7 @@ class WhyUsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeading(
-            eyebrow: 'چرا ${AcademyInfo.name}؟',
+            eyebrow: 'چرا کیک سروه؟',
             title: 'یادگیری که به مهارت واقعی ختم شود',
           ),
           const SizedBox(height: 28),
@@ -298,7 +298,7 @@ class InstructorSection extends ConsumerWidget {
       aspectRatio: 4 / 5,
       child: AppImage(
         ref.watch(academySettingsOrDefaultProvider).instructorImage,
-        semanticLabel: 'مربی آموزشگاه',
+        semanticLabel: 'تصویر سروه',
         borderRadius: BorderRadius.circular(28),
       ),
     );
@@ -310,12 +310,12 @@ class InstructorSection extends ConsumerWidget {
         const SizedBox(height: 16),
         // TODO: replace with the real instructor biography.
         Text(
-          'مربی آموزشگاه، آموزش را با تمرین عملی و توضیح دلیل هر مرحله پیش می‌برد تا هنرجو بتواند مستقل کار کند. متن معرفی کامل مربی را از بخش تنظیمات یا مستقیم در کد جایگزین کنید.',
+          'من سروه هستم. آموزش را با تمرین عملی و توضیح دلیل هر مرحله پیش می‌برم تا هنرجو بتواند مستقل کار کند. متن معرفی کامل من را از بخش تنظیمات یا مستقیم در کد جایگزین کنید.',
           style: t.bodyLarge,
         ),
         const SizedBox(height: 24),
         AppButton(
-          label: 'ارتباط با مربی',
+          label: 'ارتباط با من',
           variant: AppButtonVariant.secondary,
           onPressed: () => context.go(AppRoutes.contact),
         ),
@@ -353,7 +353,7 @@ class ProcessSection extends StatelessWidget {
         children: [
           const SectionHeading(
             eyebrow: 'مسیر یادگیری',
-            title: 'ثبت‌نام در چهار قدم ساده',
+            title: 'ثبت‌جان در چهار قدم ساده',
           ),
           const SizedBox(height: 28),
           _ResponsiveWrap(
@@ -452,7 +452,7 @@ class RegisterCtaSection extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'همین حالا ثبت‌نام کنید و ظرفیت دوره مورد نظرتان را رزرو کنید.',
+              'همین حالا ثبت‌جان کنید و ظرفیت دوره مورد نظرتان را رزرو کنید.',
               style: t.bodyLarge?.copyWith(color: Colors.white70),
               textAlign: TextAlign.center,
             ),
@@ -463,7 +463,7 @@ class RegisterCtaSection extends StatelessWidget {
               alignment: WrapAlignment.center,
               children: [
                 AppButton(
-                  label: 'ثبت‌نام در آموزشگاه',
+                  label: 'ثبت‌جان در کیک سروه',
                   onPressed: () => context.go(AppRoutes.register),
                 ),
                 FilledButton(

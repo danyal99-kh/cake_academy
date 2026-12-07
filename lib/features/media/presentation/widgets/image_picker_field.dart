@@ -71,7 +71,7 @@ class _ImagePickerFieldState extends ConsumerState<ImagePickerField> {
     } catch (_) {
       if (mounted)
         setState(() =>
-            _error = 'انتخاب یا آپلود تصویر انجام نشد. دوباره تلاش کنید.');
+            _error = 'متأسفانه انتخاب یا آپلود تصویر انجام نشد. لطفاً دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

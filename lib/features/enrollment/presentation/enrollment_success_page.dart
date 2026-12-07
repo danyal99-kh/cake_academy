@@ -38,8 +38,8 @@ class EnrollmentSuccessPage extends ConsumerWidget {
               loading: () => const SizedBox(height: 360, child: LoadingView()),
               error: (e, _) => e is NotFoundFailure
                   ? EmptyView(
-                      title: 'ثبت‌نام پیدا نشد',
-                      actionLabel: 'ثبت‌نام‌های من',
+                      title: 'ثبت‌جان پیدا نشد',
+                      actionLabel: 'ثبت‌جان‌های من',
                       onAction: () => context.go(AppRoutes.studentEnrollments),
                     )
                   : ErrorView(
@@ -54,14 +54,14 @@ class EnrollmentSuccessPage extends ConsumerWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      'درخواست ثبت‌نام شما با موفقیت ثبت شد',
+                      'درخواست ثبت‌جان شما با موفقیت ثبت شد',
                       style: t.headlineMedium,
                       textAlign: TextAlign.center,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'برای تکمیل ثبت‌نام، مبلغ دوره را به شماره کارت اعلام‌شده واریز کنید و تصویر فیش واریزی را همراه با کد پیگیری خود به آیدی تلگرام آموزشگاه ارسال کنید.',
+                    'برای تکمیل ثبت‌جان، مبلغ دوره را به شماره کارت اعلام‌شده واریز کنید و تصویر فیش واریزی را همراه با کد پیگیری خود به آیدی تلگرام من بفرستید.',
                     style: t.bodyLarge,
                     textAlign: TextAlign.center,
                   ),
@@ -87,13 +87,13 @@ class EnrollmentSuccessPage extends ConsumerWidget {
                     alignment: WrapAlignment.center,
                     children: [
                       AppButton(
-                        label: 'جزئیات ثبت‌نام',
+                        label: 'جزئیات ثبت‌جان',
                         variant: AppButtonVariant.secondary,
                         onPressed: () =>
                             context.go(AppRoutes.studentEnrollment(e.id)),
                       ),
                       AppButton(
-                        label: 'ثبت‌نام‌های من',
+                        label: 'ثبت‌جان‌های من',
                         variant: AppButtonVariant.ghost,
                         onPressed: () => context.go(AppRoutes.studentEnrollments),
                       ),
@@ -119,10 +119,10 @@ class _StatusSummary extends StatelessWidget {
     final e = enrollment;
     final text = switch (e.status) {
       EnrollmentStatus.pendingReview =>
-        'ارسال فیش شما ثبت شد و در انتظار بررسی آموزشگاه است.',
-      EnrollmentStatus.confirmed => 'پرداخت شما تأیید شد و ثبت‌نام قطعی است.',
-      EnrollmentStatus.rejected => 'پرداخت شما تأیید نشد و رزرو لغو شد.',
-      EnrollmentStatus.expired => 'مهلت این ثبت‌نام تمام شد و رزرو لغو شد.',
+        'فیش شما ثبت شد و در انتظار بررسی من هستم.',
+      EnrollmentStatus.confirmed => 'پرداخت شما تایید شد و ثبت‌جان قطعی است.',
+      EnrollmentStatus.rejected => 'پرداخت شما تایید نشد و رزرو لغو شد.',
+      EnrollmentStatus.expired => 'مهلت ثبت‌جان تمام شد و رزرو لغو شد.',
       EnrollmentStatus.pendingPayment => '',
     };
     return Card(
@@ -137,7 +137,7 @@ class _StatusSummary extends StatelessWidget {
             if (e.status == EnrollmentStatus.expired ||
                 e.status == EnrollmentStatus.rejected) ...[
               const SizedBox(height: 12),
-              const ErrorBanner('برای ثبت‌نام دوباره، به صفحه دوره بروید.'),
+              const ErrorBanner('برای ثبت‌جان دوباره، به صفحه دوره بروید.'),
             ],
           ],
         ),

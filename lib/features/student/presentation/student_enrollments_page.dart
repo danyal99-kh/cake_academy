@@ -21,6 +21,12 @@ class StudentEnrollmentsPage extends ConsumerStatefulWidget {
 class _State extends ConsumerState<StudentEnrollmentsPage> {
   EnrollmentStatus? _filter;
 
+  /// Pull-to-refresh: fetch fresh enrollments.
+  Future<void> _onRefresh() async {
+    ref.invalidate(myEnrollmentsProvider);
+    await ref.read(myEnrollmentsProvider.future);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -28,6 +34,7 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
 
     return StudentShell(
       current: StudentTab.enrollments,
+      onRefresh: _onRefresh,
       child: PageSection(
         verticalPadding: 16,
         child: Column(
@@ -35,7 +42,7 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
           children: [
             Semantics(
               header: true,
-              child: Text('ثبت‌نام‌های من', style: t.headlineMedium),
+              child: Text('ثبت‌جان‌های من', style: t.headlineMedium),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -70,10 +77,10 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
                 if (list.isEmpty) {
                   return EmptyView(
                     title: all.isEmpty
-                        ? 'هنوز ثبت‌نامی ندارید'
-                        : 'ثبت‌نامی با این وضعیت پیدا نشد',
+                        ? 'هنوز ثبت‌جان ندارید'
+                        : 'ثبت‌جان با این وضعیت پیدا نشد',
                     message: all.isEmpty
-                        ? 'دوره مورد نظرتان را انتخاب کنید و ثبت‌نام را شروع کنید.'
+                        ? 'دوره مورد نظرتان را انتخاب کنید و ثبت‌جان را شروع کنید.'
                         : null,
                     actionLabel: all.isEmpty ? 'مشاهده دوره‌ها' : null,
                     onAction: all.isEmpty ? () => context.go(AppRoutes.courses) : null,

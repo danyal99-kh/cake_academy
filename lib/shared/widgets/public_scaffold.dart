@@ -14,36 +14,54 @@ import 'site_footer.dart';
 const _navItems = <(String, String, IconData)>[
   ('خانه', AppRoutes.home, Icons.home_outlined),
   ('دوره‌ها', AppRoutes.courses, Icons.cake_outlined),
-  ('درباره ما', AppRoutes.about, Icons.info_outline_rounded),
-  ('تماس با ما', AppRoutes.contact, Icons.chat_bubble_outline_rounded),
+  ('درباره من', AppRoutes.about, Icons.info_outline_rounded),
+  ('تماس با من', AppRoutes.contact, Icons.chat_bubble_outline_rounded),
 ];
 
 /// Shell for all public pages: responsive header, drawer (mobile), footer.
+/// If [onRefresh] is provided, the body is wrapped in a [RefreshIndicator]
+/// so users can pull-to-refresh on mobile. Desktop scrolling is unaffected.
 class PublicScaffold extends StatelessWidget {
-  const PublicScaffold({super.key, required this.child});
+  const PublicScaffold({
+    super.key,
+    required this.child,
+    this.onRefresh,
+  });
   final Widget child;
+  /// Pull-to-refresh callback. Invalidates Riverpod providers and fetches fresh data.
+  final RefreshCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
+    final scrollable = SingleChildScrollView(
+      padding: const EdgeInsets.only(top: PublicHeader.height),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.sizeOf(context).height * 0.6,
+            ),
+            child: child,
+          ),
+          const SiteFooter(),
+        ],
+      ),
+    );
+
+    final body = onRefresh != null
+        ? RefreshIndicator(
+            onRefresh: onRefresh!,
+            color: AppColors.pink,
+            child: scrollable,
+          )
+        : scrollable;
+
     return Scaffold(
-      extendBodyBehindAppBar: true, // محتوا زیر هدر شیشه‌ای بیاید
+      extendBodyBehindAppBar: true,
       appBar: const PublicHeader(),
       drawer: context.isDesktop ? null : const PublicDrawer(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: PublicHeader.height),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.sizeOf(context).height * 0.6,
-              ),
-              child: child,
-            ),
-            const SiteFooter(),
-          ],
-        ),
-      ),
+      body: body,
     );
   }
 }

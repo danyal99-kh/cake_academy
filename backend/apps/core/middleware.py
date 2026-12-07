@@ -33,5 +33,5 @@ class CSRFAPIEnforcementMiddleware:
         if request.method in self.UNSAFE and request.path.startswith("/api/"):
             result = self._csrf_mw.process_view(request, _dummy_view, (), {})
             if result is not None:
-                return JsonResponse({"code": "csrf_failed", "detail": "CSRF token missing or invalid."}, status=403)
+                return JsonResponse({"code": "csrf_failed", "detail": "اتصال به سایت قطع شد. لطفاً صفحه را رفرش کنید و دوباره تلاش کنید."}, status=403)
         return self.get_response(request)

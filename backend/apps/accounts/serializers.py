@@ -21,7 +21,7 @@ class RegisterSerializer(serializers.Serializer):
         try:
             return normalize_mobile(value)
         except ValueError:
-            raise serializers.ValidationError("شماره موبایل نامعتبر است.")
+            raise serializers.ValidationError("شماره موبایل صحیح نیست. لطفاً عدد صحیح را وارد کنید.")
 
     def validate(self, attrs):
         if User.objects.filter(mobile=attrs["mobile"]).exists():
@@ -47,12 +47,12 @@ class LoginSerializer(serializers.Serializer):
         try:
             mobile = normalize_mobile(attrs["mobile"])
         except ValueError:
-            raise serializers.ValidationError("شماره موبایل نامعتبر است.")
+            raise serializers.ValidationError("شماره موبایل صحیح نیست. لطفاً عدد صحیح را وارد کنید.")
         user = authenticate(username=mobile, password=attrs["password"])
         if not user:
             raise exceptions.AuthenticationFailed("شماره موبایل یا رمز عبور اشتباه است.")
         if not user.is_active:
-            raise serializers.ValidationError("حساب کاربری غیرفعال است.")
+            raise serializers.ValidationError("حساب کاربری شما غیرفعال است.")
         attrs["user"] = user
         return attrs
 
@@ -66,4 +66,4 @@ class ProfileUpdateSerializer(serializers.Serializer):
         try:
             return normalize_mobile(value)
         except ValueError:
-            raise serializers.ValidationError("شماره موبایل نامعتبر است.")
+            raise serializers.ValidationError("شماره موبایل صحیح نیست. لطفاً عدد صحیح را وارد کنید.")

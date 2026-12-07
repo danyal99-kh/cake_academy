@@ -53,16 +53,16 @@ AppFailure mapDioException(DioException e) {
       return ConflictFailure(detail ?? 'درخواست شما با وضعیت فعلی سیستم تعارض دارد.');
     case 400:
     case 422:
-      return ValidationFailure(detail ?? 'اطلاعات واردشده معتبر نیست.');
+      return ValidationFailure(detail ?? 'اطلاعات واردشده معتبر نیست. لطفاً مقادیر را بررسی و دوباره تلاش کنید.');
     case 413:
-      return ValidationFailure(detail ?? 'حجم فایل بیشتر از حد مجاز است.');
+      return ValidationFailure(detail ?? 'حجم فایل بیشتر از حد مجاز است. لطفاً تصویر کوچکتری انتخاب کنید.');
     case 415:
-      return ValidationFailure(detail ?? 'نوع فایل مجاز نیست. فقط JPG، PNG یا WebP.');
+      return ValidationFailure(detail ?? 'نوع فایل مجاز نیست. فقط فایل‌های JPG، PNG یا WebP قابل بارگذاری هستند.');
     case 429:
-      return const UnknownFailure('تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.');
+      return const UnknownFailure('تعداد درخواست‌ها در مدت کوتاه زیاد بوده است. لطفاً کمی صبر کنید و دوباره تلاش کنید.');
   }
   if (status >= 500) {
-    return const UnknownFailure('مشکلی در سرور رخ داد. کمی بعد دوباره تلاش کنید.');
+    return const UnknownFailure('متأسفانه سایت در این لحظه با مشکل فنی مواجه است. لطفاً کمی بعد دوباره تلاش کنید.');
   }
   return const UnknownFailure();
 }
@@ -76,9 +76,9 @@ Future<T> guardApi<T>(Future<T> Function() body) async {
   } on AppFailure {
     rethrow;
   } on TypeError {
-    throw const UnknownFailure('پاسخ نامعتبر از سرور دریافت شد.');
+    throw const UnknownFailure('پاسخ دریافت شده از سرور نامعتبر است. لطفاً دوباره تلاش کنید.');
   } on FormatException {
-    throw const UnknownFailure('پاسخ نامعتبر از سرور دریافت شد.');
+    throw const UnknownFailure('پاسخ دریافت شده از سرور نامعتبر است. لطفاً دوباره تلاش کنید.');
   } on TimeoutException {
     throw const NetworkFailure();
   }

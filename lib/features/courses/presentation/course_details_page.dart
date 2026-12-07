@@ -30,7 +30,15 @@ class CourseDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(courseOverviewProvider(slug));
+
+    /// Pull-to-refresh: fetch fresh course overview.
+    Future<void> _onRefresh() async {
+      ref.invalidate(courseOverviewProvider(slug));
+      await ref.read(courseOverviewProvider(slug).future);
+    }
+
     return PublicScaffold(
+      onRefresh: _onRefresh,
       child: async.when(
         loading: () => const SizedBox(height: 480, child: LoadingView()),
         error: (e, _) => e is NotFoundFailure
@@ -115,21 +123,21 @@ class _CourseDetailsBodyState extends State<_CourseDetailsBody> {
         Text(c.description, style: t.bodyLarge),
         const SizedBox(height: 32),
         _BulletBlock(
-          title: 'در این دوره یاد می‌گیرید',
+          title: 'در این دوره می‌بینید',
           items: c.objectives,
           icon: Icons.check_circle_rounded,
           color: AppColors.success,
         ),
         const SizedBox(height: 32),
         _BulletBlock(
-          title: 'تجهیزات موردنیاز',
+          title: 'چه چیزهایی لازم دارید',
           items: c.equipment,
           icon: Icons.circle,
           color: AppColors.pink,
           small: true,
         ),
         const SizedBox(height: 32),
-        Text('مربی', style: t.headlineSmall),
+        Text('مربی این دوره', style: t.headlineSmall),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -149,7 +157,7 @@ class _CourseDetailsBodyState extends State<_CourseDetailsBody> {
         if (c.type == CourseType.online) const SizedBox(height: 12),
         if (overview.sessions.isEmpty)
           const EmptyView(
-            title: 'هنوز گروهی تعریف نشده است',
+            title: 'هنوز گروهی برای این دوره تعریف نشده است',
             message: 'به‌زودی برنامه این دوره اعلام می‌شود.',
           )
         else
@@ -353,7 +361,7 @@ class _TelegramNote extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'دروس ضبط‌شده این دوره از طریق کانال خصوصی تلگرام ارائه می‌شود. دسترسی شما پس از تأیید پرداخت توسط آموزشگاه فعال خواهد شد.',
+              'دروس ضبط‌شده این دوره از طریق کانال خصوصی تلگرام ارائه می‌شود. دسترسی شما پس از تایید پرداخت توسط من فعال خواهد شد.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -433,11 +441,11 @@ class _SessionTile extends StatelessWidget {
                     'پایان: ${DateFormatters.date(s.endDate)}'),
                 _Line(
                   Icons.event_seat_outlined,
-                  'ظرفیت: ${s.remaining} از ${s.capacity} باقی‌مانده',
+                  'ظرفیت: ${s.remaining} از ${s.capacity} نفر باقی‌مانده',
                 ),
                 _Line(
                   Icons.how_to_reg_outlined,
-                  'مهلت ثبت‌نام: ${DateFormatters.date(s.registrationOpensAt)} تا ${DateFormatters.date(s.registrationClosesAt)}',
+                  'زمان ثبت‌جان: ${DateFormatters.date(s.registrationOpensAt)} تا ${DateFormatters.date(s.registrationClosesAt)}',
                 ),
                 if (type == CourseType.inPerson && s.location != null)
                   _Line(Icons.place_outlined, 'مکان: ${s.location}'),
@@ -549,14 +557,14 @@ class _SummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             AppButton(
-              label: canEnroll ? 'ثبت‌نام در این دوره' : availability.label,
+              label: canEnroll ? 'ثبت‌جان در این دوره' : availability.label,
               expand: true,
               onPressed: canEnroll ? onEnroll : null,
             ),
             if (canEnroll) ...[
               const SizedBox(height: 10),
               Text(
-                ' ثبت‌نام خود را در گروه ثبت کنید و فیش پرداخت را در تلگرام ارسال کنید.',
+                ' ثبت‌جان خود را در گروه ثبت کنید و فیش پرداخت را در تلگرام بفرستید.',
                 style: t.bodySmall,
                 textAlign: TextAlign.center,
               ),

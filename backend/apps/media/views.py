@@ -39,13 +39,13 @@ class ImageUploadView(APIView):
         f = request.FILES.get("image")
         if not f:
             return Response(
-                {"code": "validation_error", "detail": "فایلی ارسال نشد."},
+                {"code": "validation_error", "detail": "هیچ فایلی ارسال نشده است. لطفاً یک تصویر انتخاب کنید."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         if f.size > MAX_SIZE:
             return Response(
-                {"code": "validation_error", "detail": "حجم فایل بیشتر از حد مجاز است."},
+                {"code": "validation_error", "detail": "حجم فایل بیشتر از ۵ مگابایت است. لطفاً تصویر کوچکتری انتخاب کنید."},
                 status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             )
 
@@ -54,7 +54,7 @@ class ImageUploadView(APIView):
 
         if fmt is None:
             return Response(
-                {"code": "validation_error", "detail": "نوع فایل مجاز نیست. فقط JPG، PNG یا WebP."},
+                {"code": "validation_error", "detail": "این فرمت فایل پشتیبانی نمی‌شود. لطفاً فایل JPG، PNG یا WebP آپلود کنید."},
                 status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             )
 
@@ -64,13 +64,13 @@ class ImageUploadView(APIView):
             img = Image.open(io.BytesIO(data))
         except Exception:
             return Response(
-                {"code": "validation_error", "detail": "فایل تصویر معتبر نیست."},
+                {"code": "validation_error", "detail": "فایل تصویر معتبر نیست. لطفاً یک تصویر واقعی آپلود کنید."},
                 status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             )
 
         if img.width > MAX_DIM or img.height > MAX_DIM:
             return Response(
-                {"code": "validation_error", "detail": "ابعاد تصویر بیش از حد مجاز است."},
+                {"code": "validation_error", "detail": "ابعاد تصویر بسیار بزرگ است. لطفاً تصویر با ابعاد کوچک‌تر آپلود کنید."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -90,7 +90,7 @@ class ImageUploadView(APIView):
 
         if not all((cloud_name, api_key, api_secret)):
             return Response(
-                {"code": "storage_not_configured", "detail": "فضای ذخیره‌سازی تصاویر تنظیم نشده است."},
+                {"code": "storage_not_configured", "detail": "فضای ذخیره‌سازی تصاویر هنوز تنظیم نشده است."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
@@ -116,7 +116,7 @@ class ImageUploadView(APIView):
 
         except Exception:
             return Response(
-                {"code": "storage_error", "detail": "ذخیره تصویر در فضای ابری انجام نشد."},
+                {"code": "storage_error", "detail": "ذخیره تصویر انجام نشد. لطفاً دوباره تلاش کنید."},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 

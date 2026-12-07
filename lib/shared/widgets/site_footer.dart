@@ -72,7 +72,7 @@ class SiteFooter extends ConsumerWidget {
                       Text('دسترسی سریع',
                           style: t.titleMedium?.copyWith(color: Colors.white)),
                       link('دوره‌ها', AppRoutes.courses),
-                      link('درباره آموزشگاه', AppRoutes.about),
+                      link('درباره من', AppRoutes.about),
                       link('تماس با ما', AppRoutes.contact),
                       link('ثبت‌نام', AppRoutes.register),
                     ],

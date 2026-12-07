@@ -35,14 +35,14 @@ class _State extends ConsumerState<AdminEnrollmentDetailPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('تأیید پرداخت'),
         content: Text(
-          'پرداخت «${e.studentName}» برای دوره «${e.courseTitle}» تأیید شود؟ ثبت‌نام قطعی می‌شود و ظرفیت او حفظ خواهد شد.',
+          'پرداخت «${e.studentName}» برای دوره «${e.courseTitle}» تایید شود؟ ثبت‌جان قطعی می‌شود و ظرفیت او حفظ خواهد شد.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
           FilledButton(
             key: const Key('confirm-approve'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('تأیید پرداخت'),
+            child: const Text('تایید'),
           ),
         ],
       ),
@@ -57,9 +57,9 @@ class _State extends ConsumerState<AdminEnrollmentDetailPage> {
         context: context,
         builder: (ctx) => AlertDialog(
           icon: const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 40),
-          title: const Text('پرداخت تأیید شد'),
+          title: const Text('پرداخت تایید شد'),
           content: Text(
-            'ثبت‌نام ${e.studentName} قطعی شد.\n\n'
+            'ثبت‌جان ${e.studentName} قطعی شد.\n\n'
             'یادآوری: این هنرجو را به‌صورت دستی به کانال خصوصی تلگرام دوره اضافه کنید.',
           ),
           actions: [
@@ -87,7 +87,7 @@ class _State extends ConsumerState<AdminEnrollmentDetailPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('رد پرداخت'),
         content: Text(
-          'پرداخت «${e.studentName}» رد شود؟ رزرو لغو و ظرفیت آزاد می‌شود. این کار قابل بازگشت نیست.',
+          'آیا از رد پرداخت «${e.studentName}» برای دوره «${e.courseTitle}» اطمینان دارید؟ رزرو لغو و ظرفیت آزاد می‌شود. این کار قابل بازگشت نیست.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
@@ -98,7 +98,7 @@ class _State extends ConsumerState<AdminEnrollmentDetailPage> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('رد پرداخت'),
+            child: const Text('تأیید رد'),
           ),
         ],
       ),
@@ -226,10 +226,10 @@ class _Body extends StatelessWidget {
               child: Text(
                 switch (e.status) {
                   EnrollmentStatus.pendingPayment =>
-                    'هنوز فیشی اعلام نشده است. تا زمان اعلام هنرجو امکان تأیید وجود ندارد.',
-                  EnrollmentStatus.confirmed => 'این ثبت‌نام تأیید و قطعی شده است.',
-                  EnrollmentStatus.rejected => 'پرداخت این ثبت‌نام رد شده است.',
-                  EnrollmentStatus.expired => 'مهلت این ثبت‌نام تمام شده و ظرفیت آزاد شده است.',
+                    'هنوز فیشی اعلام نشده است. تا زمان اعلام هنرجو امکان تایید وجود ندارد.',
+                  EnrollmentStatus.confirmed => 'این ثبت‌جان تایید و قطعی شده است.',
+                  EnrollmentStatus.rejected => 'پرداخت این ثبت‌جان رد شده است.',
+                  EnrollmentStatus.expired => 'مهلت ثبت‌جان تمام شده و ظرفیت آزاد شده است.',
                   EnrollmentStatus.pendingReview => '',
                 },
                 style: t.bodyMedium,
@@ -259,7 +259,7 @@ class _Body extends StatelessWidget {
                     onPressed: () async {
                       final ok = await openTelegramByPhone(e.studentMobile);
                       if (!ok && context.mounted) {
-                        showAppSnack(context, 'باز کردن تلگرام ممکن نشد.');
+                        showAppSnack(context, 'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
                       }
                     },
                   ),

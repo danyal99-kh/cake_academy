@@ -32,20 +32,20 @@ class AdminSessionDetailView(APIView):
         try:
             session = CourseSession.objects.get(pk=pk)
         except CourseSession.DoesNotExist:
-            return Response({"code": "not_found", "detail": "گروه یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "گروه مورد نظر پیدا نشد."}, status=status.HTTP_404_NOT_FOUND)
         ser = SessionPayloadSerializer(session, data=request.data)
         ser.is_valid(raise_exception=True)
         # course move validation
         new_course_id = request.data.get("course_id")
         if new_course_id is not None and str(new_course_id) != str(session.course_id):
             if session.enrollments.exists():
-                return Response({"code": "conflict", "detail": "گروه دارای ثبت‌نام قابل انتقال به دوره دیگر نیست."}, status=status.HTTP_409_CONFLICT)
+                return Response({"code": "conflict", "detail": "گ룹 دارای ثبت‌جان است و قابل انتقال به دوره دیگر نیست."}, status=status.HTTP_409_CONFLICT)
         # capacity validation
         new_capacity = request.data.get("capacity")
         if new_capacity is not None:
             reserved = session.active_reservation_count()
             if int(new_capacity) < reserved:
-                return Response({"code": "conflict", "detail": "ظرفیت نمی‌تواند کمتر از تعداد رزروهای فعلی باشد."}, status=status.HTTP_409_CONFLICT)
+                return Response({"code": "conflict", "detail": "نمی‌توان ظرفیت را کمتر از تعداد رزروهای فعلی قرار داد."}, status=status.HTTP_409_CONFLICT)
         session = ser.save()
         return Response(SessionSerializer(session).data)
 
@@ -57,7 +57,7 @@ class AdminSessionRegistrationView(APIView):
         try:
             session = CourseSession.objects.get(pk=pk)
         except CourseSession.DoesNotExist:
-            return Response({"code": "not_found", "detail": "گروه یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "گروه مورد نظر پیدا نشد."}, status=status.HTTP_404_NOT_FOUND)
         session.registration_open = bool(request.data.get("open", True))
         session.save(update_fields=["registration_open", "updated_at"])
         return Response(SessionSerializer(session).data)

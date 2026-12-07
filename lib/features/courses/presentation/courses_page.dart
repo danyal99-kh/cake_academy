@@ -66,6 +66,11 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
     final notifier = ref.read(courseFilterProvider.notifier);
     final async = ref.watch(filteredCoursesProvider);
 
+    Future<void> _onRefresh() async {
+      ref.invalidate(courseOverviewsProvider);
+      await ref.read(courseOverviewsProvider.future);
+    }
+
     Widget group(String label, List<Widget> chips) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -84,6 +89,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
         );
 
     return PublicScaffold(
+      onRefresh: _onRefresh,
       child: PageSection(
         verticalPadding: 40,
         child: Column(
@@ -91,8 +97,8 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
           children: [
             const SectionHeading(
               eyebrow: 'دوره‌ها',
-              title: 'دوره‌های آموزشی',
-              subtitle: 'دوره حضوری یا آنلاین را بر اساس سطح و علاقه‌تان انتخاب کنید.',
+              title: 'دوره‌های من',
+              subtitle: 'دوره حضوری یا آنلاین را بر اساس علاقه‌تان انتخاب کنید.',
             ),
             const SizedBox(height: 24),
             TextField(
@@ -100,7 +106,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
               onChanged: notifier.setQuery,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'جستجوی دوره...',
+                hintText: 'جستجوی دوره‌ها...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: filter.query.isEmpty
                     ? null

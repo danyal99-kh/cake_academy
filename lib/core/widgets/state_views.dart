@@ -77,7 +77,7 @@ class EmptyView extends StatelessWidget {
 class ErrorView extends StatelessWidget {
   const ErrorView({
     super.key,
-    this.message = 'مشکلی پیش آمد. لطفاً دوباره تلاش کنید.',
+    this.message = 'متأسفانه اطلاعات نتوانستند بارگذاری شوند. لطفاً دوباره تلاش کنید.',
     this.onRetry,
   });
 
@@ -88,7 +88,7 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyView(
       icon: Icons.error_outline,
-      title: 'خطا',
+      title: 'خطا در بارگذاری',
       message: message,
       actionLabel: onRetry == null ? null : 'تلاش دوباره',
       onAction: onRetry,

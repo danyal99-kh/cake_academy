@@ -66,7 +66,7 @@ class _State extends ConsumerState<StudentProfilePage> {
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'خطای غیرمنتظره‌ای رخ داد.');
+      if (mounted) setState(() => _error = 'متأسفانه تغییرات پروفایل ذخیره نشد. لطفاً دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -90,7 +90,7 @@ class _State extends ConsumerState<StudentProfilePage> {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text('پروفایل', style: t.headlineMedium),
+                    child: Text('پروفایل من', style: t.headlineMedium),
                   ),
                   const SizedBox(height: 4),
                   Text('اطلاعات خود را ویرایش کنید.', style: t.bodyLarge),

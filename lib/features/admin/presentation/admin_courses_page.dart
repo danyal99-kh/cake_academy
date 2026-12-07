@@ -125,9 +125,16 @@ class _State extends ConsumerState<AdminCoursesPage> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(adminCoursesProvider);
+
+    Future<void> _onRefresh() async {
+      ref.invalidate(adminCoursesProvider);
+      await ref.read(adminCoursesProvider.future);
+    }
+
     return AdminShell(
       current: AdminTab.courses,
       title: 'مدیریت دوره‌ها',
+      onRefresh: _onRefresh,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.go(AppRoutes.adminCourseCreate),
         icon: const Icon(Icons.add_rounded),

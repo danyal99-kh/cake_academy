@@ -25,8 +25,8 @@ class ContactPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SectionHeading(
-              eyebrow: 'تماس با ما',
-              title: 'همین حالا سؤال بپرسید',
+              eyebrow: 'تماس با من',
+              title: 'سوالی دارید؟ من پاسخ می‌دهم',
               subtitle: 'سریع‌ترین راه ارتباط، پیام در تلگرام است.',
             ),
             const SizedBox(height: 28),
@@ -36,7 +36,7 @@ class ContactPage extends ConsumerWidget {
               children: [
                 _ContactCard(
                   icon: Icons.send_rounded,
-                  title: 'تلگرام',
+                  title: 'تلگرام من',
                   value: settings.telegramUsername,
                   ltr: true,
                   actions: [
@@ -45,7 +45,7 @@ class ContactPage extends ConsumerWidget {
                       onPressed: () async {
                         final ok = await openTelegram(settings.telegramUsername);
                         if (!ok && context.mounted) {
-                          showAppSnack(context, 'باز کردن تلگرام ممکن نشد.');
+                          showAppSnack(context, 'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
                         }
                       },
                     ),
@@ -62,7 +62,7 @@ class ContactPage extends ConsumerWidget {
                 ),
                 _ContactCard(
                   icon: Icons.phone_rounded,
-                  title: 'تلفن',
+                  title: 'تلفن من',
                   value: settings.phone,
                   ltr: true,
                   actions: [

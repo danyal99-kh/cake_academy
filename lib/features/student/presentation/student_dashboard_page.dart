@@ -19,6 +19,14 @@ import 'student_shell.dart';
 class StudentDashboardPage extends ConsumerWidget {
   const StudentDashboardPage({super.key});
 
+  /// Pull-to-refresh: fetch fresh enrollments and settings.
+  Future<void> _onRefresh(WidgetRef ref) async {
+    ref.invalidate(myEnrollmentsProvider);
+    ref.invalidate(academySettingsProvider);
+    await ref.read(myEnrollmentsProvider.future);
+    await ref.read(academySettingsProvider.future);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
@@ -27,6 +35,7 @@ class StudentDashboardPage extends ConsumerWidget {
 
     return StudentShell(
       current: StudentTab.dashboard,
+      onRefresh: () => _onRefresh(ref),
       child: PageSection(
         verticalPadding: 16,
         child: user == null
@@ -36,10 +45,10 @@ class StudentDashboardPage extends ConsumerWidget {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text('سلام، ${user.firstName} عزیز', style: t.headlineMedium),
+                    child: Text('سلام، ${user.firstName} عزیز، خوش آمدید!', style: t.headlineMedium),
                   ),
                   const SizedBox(height: 4),
-                  Text('وضعیت ثبت‌نام‌های خود را از اینجا دنبال کنید.', style: t.bodyLarge),
+                  Text('وضعیت ثبت‌جان‌های خود را از اینجا دنبال کنید.', style: t.bodyLarge),
                   const SizedBox(height: 20),
                   _ProfileCard(
                     name: user.fullName,
@@ -123,7 +132,7 @@ class _Content extends StatelessWidget {
     if (enrollments.isEmpty) {
       return Card(
         child: EmptyView(
-          title: 'هنوز در دوره‌ای ثبت‌نام نکرده‌اید',
+          title: 'هنوز ثبت‌جان نکرده‌اید',
           message: 'از میان دوره‌های حضوری و آنلاین، دوره مناسب خود را انتخاب کنید.',
           actionLabel: 'مشاهده دوره‌ها',
           onAction: () => context.go(AppRoutes.courses),
@@ -169,12 +178,12 @@ class _Content extends StatelessWidget {
           children: [
             stat('در انتظار پرداخت', pendingPayment.length, AppColors.butter),
             stat('در انتظار بررسی', underReview.length, AppColors.lavender),
-            stat('دوره‌های تأییدشده', confirmed.length, const Color(0xFFCDE8D8)),
+            stat('ثبت‌جان‌های تاییدشده', confirmed.length, const Color(0xFFCDE8D8)),
           ],
         ),
         const SizedBox(height: 28),
-        section('ثبت‌نام‌های فعال', active, 'ثبت‌نام فعالی ندارید.'),
-        section('دوره‌های تأییدشده', confirmed, 'هنوز ثبت‌نام قطعی‌ای ندارید.'),
+        section('ثبت‌جان‌های فعال', active, 'ثبت‌جان فعالی ندارید.'),
+        section('ثبت‌جان‌های تاییدشده', confirmed, 'هنوز ثبت‌جان قطعی‌ای ندارید.'),
         section('تاریخچه', history.take(4).toList(), 'تاریخچه‌ای وجود ندارد.'),
         if (history.length > 4)
           AppButton(
@@ -223,7 +232,7 @@ class _QuickActions extends ConsumerWidget {
                   : () async {
                       final ok = await openTelegram(settings.telegramUsername);
                       if (!ok && context.mounted) {
-                        showAppSnack(context, 'باز کردن تلگرام ممکن نشد.');
+                        showAppSnack(context, 'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
                       }
                     },
             ),

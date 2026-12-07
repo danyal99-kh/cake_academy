@@ -6,7 +6,7 @@ from rest_framework.views import exception_handler
 def custom_exception_handler(exc, context):
     response = exception_handler(exc, context)
     if response is None:
-        return Response({"code": "server_error", "detail": "مشکلی در سرور رخ داد. کمی بعد دوباره تلاش کنید."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        return Response({"code": "server_error", "detail": "هیّ، یک مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کنید."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     data = response.data
     code = None
     detail = None
@@ -28,7 +28,7 @@ def custom_exception_handler(exc, context):
     if code is None:
         code = "validation_error" if response.status_code in (400, 422) else "error"
     if detail is None:
-        detail = "اطلاعات واردشده معتبر نیست."
+        detail = "اطلاعات واردشده کامل و درست نیست. لطفاً مقادیر را بررسی و دوباره تلاش کنید."
     response.data = {"code": code, "detail": str(detail)}
     if isinstance(data, dict) and "enrollment_id" in data:
         response.data["enrollment_id"] = data["enrollment_id"]

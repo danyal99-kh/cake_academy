@@ -14,12 +14,19 @@ import 'widgets/admin_shell.dart';
 class AdminDashboardPage extends ConsumerWidget {
   const AdminDashboardPage({super.key});
 
+  /// Pull-to-refresh: fetch fresh dashboard data.
+  Future<void> _onRefresh(WidgetRef ref) async {
+    ref.invalidate(adminDashboardProvider);
+    await ref.read(adminDashboardProvider.future);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(adminDashboardProvider);
     return AdminShell(
       current: AdminTab.dashboard,
       title: 'داشبورد مدیریت',
+      onRefresh: () => _onRefresh(ref),
       child: async.when(
         loading: () => const SizedBox(height: 300, child: LoadingView()),
         error: (_, __) => ErrorView(onRetry: () => ref.invalidate(adminDashboardProvider)),
@@ -44,7 +51,7 @@ class _Body extends StatelessWidget {
           highlight: s.pendingReview > 0),
       _Tile('در انتظار پرداخت', s.pendingPayment, Icons.payments_outlined,
           AppColors.butter, AppRoutes.adminEnrollmentsFiltered('pendingPayment')),
-      _Tile('ثبت‌نام‌های قطعی', s.confirmed, Icons.verified_outlined,
+      _Tile('ثبت‌جان‌های تاییدشده', s.confirmed, Icons.verified_outlined,
           const Color(0xFFCDE8D8), AppRoutes.adminEnrollmentsFiltered('confirmed')),
       _Tile('کل دوره‌ها', s.totalCourses, Icons.cake_outlined, AppColors.pink, AppRoutes.adminCourses),
       _Tile('دوره‌های منتشرشده', s.publishedCourses, Icons.public_rounded,
@@ -68,7 +75,7 @@ class _Body extends StatelessWidget {
                   const Icon(Icons.notifications_active_outlined),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('${s.pendingReview} فیش منتظر بررسی شماست.',
+                    child: Text('${s.pendingReview} فیش منتظر بررسی من است.',
                         style: t.titleSmall),
                   ),
                   AppButton(
@@ -99,7 +106,7 @@ class _Body extends StatelessWidget {
           const Card(
             child: EmptyView(
               title: 'هنوز فعالیتی ثبت نشده است',
-              message: 'با ثبت‌نام هنرجویان، فعالیت‌ها اینجا نمایش داده می‌شود.',
+              message: 'با ثبت‌جان هنرجویان، فعالیت‌ها اینجا نمایش داده می‌شود.',
             ),
           )
         else

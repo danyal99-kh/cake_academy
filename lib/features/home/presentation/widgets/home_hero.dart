@@ -26,7 +26,7 @@ class HomeHero extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const InfoChip(
-            label: 'آموزشگاه تخصصی کیک و شیرینی',
+            label: 'کیک سروه - آموزشگاه کیک و شیرینی‌پزی',
             icon: Icons.cake_outlined,
             color: AppColors.butter,
           ),
@@ -34,13 +34,13 @@ class HomeHero extends ConsumerWidget {
           Semantics(
             header: true,
             child: Text(
-              'هنر خلق شیرینی، از یک علاقه تا یک مهارت حرفه‌ای',
+              'سلام! من سروه هستم و می‌خواهم با هم کیک بپزیم.',
               style: desktop ? t.displayMedium : t.headlineLarge,
             ),
           ),
           const SizedBox(height: 16),
           Text(
-            'در کنار ما هنر کیک‌پزی و تزئین کیک را اصولی یاد بگیرید و خلاقیت خود را به یک مهارت واقعی تبدیل کنید.',
+            'در اینجا هنر کیک‌پزی و تزئین کیک را اصولی یاد می‌گیرید. خلاقیت خود را با من به یک مهارت واقعی تبدیل کنید.',
             style: t.bodyLarge?.copyWith(
               color: AppColors.charcoal.withValues(alpha: 0.8),
             ),
@@ -56,7 +56,7 @@ class HomeHero extends ConsumerWidget {
                 onPressed: () => context.go(AppRoutes.courses),
               ),
               AppButton(
-                label: 'آشنایی با آموزشگاه',
+                label: 'درباره من',
                 variant: AppButtonVariant.secondary,
                 onPressed: () => context.go(AppRoutes.about),
               ),

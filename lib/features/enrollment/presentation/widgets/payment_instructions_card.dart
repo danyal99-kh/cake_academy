@@ -68,7 +68,7 @@ class PaymentInstructionsCard extends StatelessWidget {
             const SizedBox(height: 12),
             if (settings.isPaymentPlaceholder) ...[
               const InfoBanner(
-                'اطلاعات حساب هنوز توسط آموزشگاه تنظیم نشده و مقادیر زیر نمونه است. تا اعلام شماره کارت واقعی واریز نکنید.',
+                'اطلاعات حساب هنوز توسط من تنظیم نشده و مقادیر زیر نمونه است. تا اعلام شماره کارت واقعی واریز نکنید.',
                 icon: Icons.warning_amber_rounded,
                 color: AppColors.butter,
               ),
@@ -85,7 +85,7 @@ class PaymentInstructionsCard extends StatelessWidget {
                     style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
                     selectable: true),
                 trailing: copyButton(e.trackingCode, 'کد پیگیری')),
-            row('آیدی تلگرام',
+            row('آیدی تلگرام من',
                 LtrText(settings.telegramUsername, style: t.bodyMedium, selectable: true)),
             const SizedBox(height: 12),
             Wrap(
@@ -106,7 +106,7 @@ class PaymentInstructionsCard extends StatelessWidget {
                     final ok = await openTelegram(settings.telegramUsername,
                         message: message);
                     if (!ok && context.mounted) {
-                      showAppSnack(context, 'باز کردن تلگرام ممکن نشد.');
+                      showAppSnack(context, 'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
                     }
                   },
                 ),
@@ -115,7 +115,7 @@ class PaymentInstructionsCard extends StatelessWidget {
             const SizedBox(height: 16),
             AppButton(
               key: const Key('report-payment'),
-              label: 'فیش را ارسال کردم',
+              label: 'فیش را فرستادم',
               icon: Icons.check_rounded,
               expand: true,
               onPressed: onReport,

@@ -69,7 +69,7 @@ class _GalleryPickerFieldState extends ConsumerState<GalleryPickerField> {
     } catch (_) {
       if (mounted)
         setState(() =>
-            _error = 'انتخاب یا آپلود تصاویر انجام نشد. دوباره تلاش کنید.');
+            _error = 'متأسفانه انتخاب یا آپلود تصاویر انجام نشد. لطفاً دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -47,12 +47,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await ref
           .read(authControllerProvider.notifier)
           .login(mobile: _mobile.text, password: _password.text);
-      messenger.showSnackBar(const SnackBar(content: Text('خوش آمدید.')));
+      messenger.showSnackBar(const SnackBar(content: Text('خوش آمدید!')));
+
+      if (mounted) context.go(AppRoutes.home);
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'خطای غیرمنتظره‌ای رخ داد. دوباره تلاش کنید.');
+        setState(() => _error = 'متأسفانه ورود انجام نشد. لطفاً شماره موبایل و رمز عبور را بررسی کنید و دوباره تلاش کنید.');
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -69,7 +71,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final t = Theme.of(context).textTheme;
     return AuthCard(
       title: 'ورود به حساب',
-      subtitle: 'برای ثبت‌نام در دوره‌ها و پیگیری وضعیت خود وارد شوید.',
+      subtitle: 'برای ثبت‌جان در دوره‌ها و پیگیری وضعیت خود وارد شوید.',
       child: Form(
         key: _formKey,
         child: AutofillGroup(
@@ -106,7 +108,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   TextButton(
                     onPressed: () =>
                         context.go(AppRoutes.registerRedirect(widget.redirect)),
-                    child: const Text('ثبت‌نام'),
+                    child: const Text('ثبت‌جان'),
                   ),
                 ],
               ),

@@ -6,7 +6,7 @@ import '../../authentication/presentation/auth_providers.dart';
 import '../domain/enrollment.dart';
 import 'enrollment_providers.dart';
 
-/// "فیش را ارسال کردم": confirm, then move to PENDING_REVIEW.
+/// "فیش را فرستادیم": confirm, then move to PENDING_REVIEW.
 /// This only reports the receipt; it never approves payment.
 Future<void> reportPaymentFlow(
   BuildContext context,
@@ -18,7 +18,7 @@ Future<void> reportPaymentFlow(
     builder: (ctx) => AlertDialog(
       title: const Text('تأیید ارسال فیش'),
       content: const Text(
-        'آیا تصویر فیش واریزی را همراه با کد پیگیری در تلگرام آموزشگاه ارسال کرده‌اید؟',
+        'آیا عکس فیش واریزی را همراه با کد پیگیری در تلگرام من فرستاده‌اید؟',
       ),
       actions: [
         TextButton(
@@ -27,7 +27,7 @@ Future<void> reportPaymentFlow(
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('بله، ارسال کردم'),
+          child: const Text('بله، فرستادم'),
         ),
       ],
     ),
@@ -43,14 +43,14 @@ Future<void> reportPaymentFlow(
         .reportPayment(user.id, enrollment.id);
     refreshEnrollmentData(ref);
     messenger.showSnackBar(const SnackBar(
-      content: Text('ثبت شد. ثبت‌نام شما در انتظار بررسی آموزشگاه است.'),
+      content: Text('ثبت شد. ثبت‌جان شما در انتظار بررسی من است.'),
     ));
   } on AppFailure catch (e) {
     refreshEnrollmentData(ref);
     messenger.showSnackBar(SnackBar(content: Text(e.message)));
   } catch (_) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('خطای غیرمنتظره‌ای رخ داد.')),
+      const SnackBar(content: Text('متأسفانه گزارش فیش پرداخت انجام نشد. لطفاً دوباره تلاش کنید.')),
     );
   }
 }

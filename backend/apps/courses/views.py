@@ -42,7 +42,7 @@ class PublicCourseDetailView(APIView):
             course = Course.objects.get(slug=slug, is_published=True, is_archived=False)
         except Course.DoesNotExist:
             return Response(
-                {"code": "not_found", "detail": "دوره یافت نشد."},
+                {"code": "not_found", "detail": "دوره مورد نظر پیدا نشد."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         return Response(course_overview(course))
@@ -86,13 +86,13 @@ class AdminCourseDetailView(APIView):
             course = Course.objects.get(pk=pk)
         except Course.DoesNotExist:
             return Response(
-                {"code": "not_found", "detail": "دوره یافت نشد."},
+                {"code": "not_found", "detail": "دوره مورد نظر پیدا نشد."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         return Response(CourseSerializer(course).data)
 
     def delete(self, request, pk):
-        # با ثبت‌نام، فقط وقتی حذف می‌شود که کلاینت صراحتاً تأیید کرده باشد
+        # با ثبت‌جان، فقط وقتی حذف می‌شود که کلاینت صراحتاً تأیید کرده باشد
         force = str(request.query_params.get("force", "")).lower() in (
             "1",
             "true",
@@ -106,18 +106,18 @@ class AdminCourseDetailView(APIView):
                     return Response(
                         {
                             "code": "has_enrollments",
-                            "detail": f"این دوره {enrollments_count} ثبت‌نام دارد. آیا از حذف آن مطمئن هستید؟",
+                            "detail": f"این دوره {enrollments_count} ثبت‌جان دارد. آیا از حذف آن مطمئن هستید؟",
                         },
                         status=status.HTTP_409_CONFLICT,
                     )
                 title, cid = course.title, course.id
-                # ابتدا ثبت‌نام‌ها (رویدادها CASCADE پاک می‌شوند)، بعد گروه‌ها، بعد دوره
+                # ابتدا ثبت‌جان‌ها (رویدادها CASCADE پاک می‌شوند)، بعد گروه‌ها، بعد دوره
                 course.enrollments.all().delete()
                 course.sessions.all().delete()
                 course.delete()
         except Course.DoesNotExist:
             return Response(
-                {"code": "not_found", "detail": "دوره یافت نشد."},
+                {"code": "not_found", "detail": "دوره مورد نظر پیدا نشد."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         except ProtectedError:
@@ -142,7 +142,7 @@ class AdminCourseDetailView(APIView):
             course = Course.objects.get(pk=pk)
         except Course.DoesNotExist:
             return Response(
-                {"code": "not_found", "detail": "دوره یافت نشد."},
+                {"code": "not_found", "detail": "دوره مورد نظر پیدا نشد."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         ser = CoursePayloadSerializer(course, data=request.data)
@@ -169,7 +169,7 @@ class AdminCoursePublishView(APIView):
             course = Course.objects.get(pk=pk)
         except Course.DoesNotExist:
             return Response(
-                {"code": "not_found", "detail": "دوره یافت نشد."},
+                {"code": "not_found", "detail": "دوره مورد نظر پیدا نشد."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         published = bool(request.data.get("published", True))
@@ -201,7 +201,7 @@ class AdminCourseArchiveView(APIView):
             course = Course.objects.get(pk=pk)
         except Course.DoesNotExist:
             return Response(
-                {"code": "not_found", "detail": "دوره یافت نشد."},
+                {"code": "not_found", "detail": "دوره مورد نظر پیدا نشد."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         archived = bool(request.data.get("archived", True))

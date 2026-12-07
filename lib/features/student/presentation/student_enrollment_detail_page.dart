@@ -98,7 +98,7 @@ class StudentEnrollmentDetailPage extends ConsumerWidget {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: AppButton(
-                      label: 'پیام به آموزشگاه در تلگرام',
+                      label: 'پیام به من در تلگرام',
                       icon: Icons.send_rounded,
                       variant: AppButtonVariant.secondary,
                       onPressed: settingsAsync.valueOrNull == null
@@ -108,7 +108,7 @@ class StudentEnrollmentDetailPage extends ConsumerWidget {
                                 settingsAsync.value!.telegramUsername,
                               );
                               if (!ok && context.mounted) {
-                                showAppSnack(context, 'باز کردن تلگرام ممکن نشد.');
+                                showAppSnack(context, 'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
                               }
                             },
                     ),
@@ -160,7 +160,7 @@ class _StatusBlock extends StatelessWidget {
                 Text('در انتظار بررسی آموزشگاه', style: t.titleLarge),
                 const SizedBox(height: 8),
                 Text(
-                  'فیش شما ثبت شد. ظرفیت برای شما نگه داشته شده و پس از بررسی، نتیجه همین‌جا نمایش داده می‌شود.',
+                  'فیش شما ثبت شد. ظرفیت برای شما نگه داشته شده و بعد از بررسی، نتیجه همین‌جا نمایش داده می‌شود.',
                   style: t.bodyMedium,
                 ),
                 
@@ -184,8 +184,8 @@ class _StatusBlock extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   e.courseType == CourseType.online
-                      ? 'آموزشگاه شما را به کانال خصوصی تلگرام دوره اضافه می‌کند. اگر پیامی دریافت نکردید، در تلگرام پیام بدهید.'
-                      : 'منتظر شروع کلاس در تاریخ اعلام‌شده باشید. برای هر سؤالی در تلگرام پیام بدهید.',
+                      ? 'من شما را به کانال خصوصی تلگرام دوره اضافه می‌کنم. اگر پیامی دریافت نکردید، در تلگرام به من پیام بدهید.'
+                      : 'منتظر شروع کلاس در تاریخ اعلام‌شده باشید. برای هر سوالی در تلگرام به من پیام بدهید.',
                   style: t.bodyMedium,
                 ),
               ],
@@ -202,12 +202,12 @@ class _StatusBlock extends StatelessWidget {
               children: [
                 Text(
                   e.status == EnrollmentStatus.rejected
-                      ? 'پرداخت تأیید نشد'
-                      : 'مهلت این ثبت‌نام تمام شد',
+                      ? 'پرداخت شما تایید نشد'
+                      : 'مهلت ثبت‌جان تمام شد',
                   style: t.titleLarge,
                 ),
                 const SizedBox(height: 8),
-                Text('رزرو لغو و ظرفیت آزاد شده است. در صورت تمایل دوباره ثبت‌نام کنید.',
+                Text('رزرو لغو و ظرفیت آزاد شده است. در صورت تمایل دوباره ثبت‌جان کنید.',
                     style: t.bodyMedium),
                 const SizedBox(height: 12),
                 AppButton(

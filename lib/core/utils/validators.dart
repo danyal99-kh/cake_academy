@@ -1,16 +1,17 @@
 import 'formatters.dart';
 
 /// Form validators with Persian messages. Return null when valid.
+/// These messages are written in Sarveh's voice: warm, friendly, clear.
 class Validators {
   Validators._();
 
   static String? required(String? v, [String field = 'این فیلد']) =>
-      (v == null || v.trim().isEmpty) ? '$field را وارد کنید.' : null;
+      (v == null || v.trim().isEmpty) ? 'لطفاً $field را وارد کنید.' : null;
 
   static String? name(String? v, [String field = 'نام']) {
     final r = required(v, field);
     if (r != null) return r;
-    if (v!.trim().length < 2) return '$field باید حداقل ۲ حرف باشد.';
+    if (v!.trim().length < 2) return 'لطفاً $field را کامل بنویسید (حداقل ۲ حرف).';
     return null;
   }
 
@@ -18,7 +19,7 @@ class Validators {
     final r = required(v, 'شماره موبایل');
     if (r != null) return r;
     if (!Formatters.isValidIranMobile(v!)) {
-      return 'شماره موبایل معتبر نیست. نمونه: 09123456789';
+      return 'شماره موبایل صحیح نیست. لطفاً عدد صحیح را وارد کنید (مثلاً 09123456789).';
     }
     return null;
   }
@@ -43,7 +44,7 @@ class Validators {
     final r = required(v, field);
     if (r != null) return r;
     final n = Formatters.parseInt(v!);
-    if (n == null || n < min) return '$field باید عددی حداقل $min باشد.';
+    if (n == null || n < min) return 'لطفاً عدد معتبری برای $field وارد کنید (حداقل $min).';
     return null;
   }
 
@@ -51,7 +52,7 @@ class Validators {
     final r = required(v, 'نشانی (slug)');
     if (r != null) return r;
     if (!RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(v!.trim())) {
-      return 'فقط حروف کوچک انگلیسی، عدد و خط تیره (مثال: my-course).';
+      return 'فقط از حروف کوچک انگلیسی، عدد و خط تیره استفاده کنید (مثلاً my-course).';
     }
     return null;
   }
@@ -68,7 +69,7 @@ class Validators {
     final r = required(v, 'آیدی تلگرام');
     if (r != null) return r;
     if (!RegExp(r'^@?[A-Za-z0-9_]{5,32}$').hasMatch(v!.trim())) {
-      return 'آیدی تلگرام معتبر نیست (حداقل ۵ کاراکتر انگلیسی).';
+      return 'آیدی تلگرام صحیح نیست. حداقل ۵ کاراکتر انگلیسی وارد کنید.';
     }
     return null;
   }

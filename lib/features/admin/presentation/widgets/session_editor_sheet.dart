@@ -143,7 +143,7 @@ class _SessionEditorSheetState extends ConsumerState<SessionEditorSheet> {
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'خطای غیرمنتظره‌ای رخ داد.');
+      if (mounted) setState(() => _error = 'متأسفانه ذخیره گروه انجام نشد. لطفاً دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -300,27 +300,27 @@ class _SessionEditorSheetState extends ConsumerState<SessionEditorSheet> {
                 ),
                 gap,
               ],
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('ثبت‌نام باز باشد'),
-                value: _registrationOpen,
-                onChanged: (v) => setState(() => _registrationOpen = v),
-              ),
-              const SizedBox(height: 12),
-              AppButton(
-                key: const Key('session-save'),
-                label: _isEdit ? 'ذخیره تغییرات' : 'ساخت گروه',
-                expand: true,
-                isLoading: _saving,
-                onPressed: _save,
-              ),
-              const SizedBox(height: 8),
-              AppButton(
-                label: 'انصراف',
-                variant: AppButtonVariant.ghost,
-                expand: true,
-                onPressed: () => Navigator.of(context).pop(false),
-              ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('ثبت‌جان باز باشد'),
+                  value: _registrationOpen,
+                  onChanged: (v) => setState(() => _registrationOpen = v),
+                ),
+                const SizedBox(height: 12),
+                AppButton(
+                  key: const Key('session-save'),
+                  label: _isEdit ? 'ذخیره تغییرات' : 'ساخت گروه',
+                  expand: true,
+                  isLoading: _saving,
+                  onPressed: _save,
+                ),
+                const SizedBox(height: 8),
+                AppButton(
+                  label: 'انصراف',
+                  variant: AppButtonVariant.ghost,
+                  expand: true,
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
             ],
           ),
         ),

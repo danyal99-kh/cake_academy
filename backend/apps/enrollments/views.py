@@ -16,7 +16,7 @@ def map_service_error(exc):
     if isinstance(exc.args[0], tuple):
         tup = exc.args[0]
         code = tup[0]
-        detail = tup[1] if len(tup) > 1 else "خطا"
+        detail = tup[1] if len(tup) > 1 else "خطا در انجام عملیات"
         extra = {}
         if len(tup) > 2:
             extra["enrollment_id"] = tup[2]
@@ -52,7 +52,7 @@ class CreateEnrollmentView(APIView):
         except ValueError as e:
             return map_service_error(e)
         except Exception as e:
-            return Response({"code": "server_error", "detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({"code": "server_error", "detail": "هیّ، ثبت‌جان انجام نشد. لطفاً دوباره تلاش کنید."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response(EnrollmentSerializer(enrollment).data, status=status.HTTP_201_CREATED)
 
 
@@ -71,9 +71,9 @@ class EnrollmentDetailView(APIView):
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         if enrollment.student_id != request.user.id and not getattr(request.user, "is_admin", False):
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         return Response(EnrollmentSerializer(enrollment).data)
 
 
@@ -84,9 +84,9 @@ class ReportPaymentView(APIView):
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         if enrollment.student_id != request.user.id:
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         try:
             enrollment = services.report_payment(enrollment, request.user)
         except ValueError as e:
@@ -110,7 +110,7 @@ class AdminEnrollmentDetailView(APIView):
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         return Response(EnrollmentSerializer(enrollment).data)
 
 
@@ -121,7 +121,7 @@ class AdminApproveEnrollmentView(APIView):
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         try:
             enrollment = services.approve_enrollment(enrollment, request.user)
         except ValueError as e:
@@ -136,7 +136,7 @@ class AdminRejectEnrollmentView(APIView):
         try:
             enrollment = Enrollment.objects.get(pk=pk)
         except Enrollment.DoesNotExist:
-            return Response({"code": "not_found", "detail": "ثبت‌نام یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"code": "not_found", "detail": "ثبت‌جان یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
         try:
             enrollment = services.reject_enrollment(enrollment, request.user)
         except ValueError as e:
