@@ -80,7 +80,8 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
           ],
         );
 
-    ChoiceChip chip<T>(String label, T? value, T? current, void Function(T?) set) =>
+    ChoiceChip chip<T>(
+            String label, T? value, T? current, void Function(T?) set) =>
         ChoiceChip(
           label: Text(label),
           selected: current == value,
@@ -89,7 +90,6 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
         );
 
     return PublicScaffold(
-      onRefresh: _onRefresh,
       child: PageSection(
         verticalPadding: 40,
         child: Column(
@@ -98,7 +98,8 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
             const SectionHeading(
               eyebrow: 'دوره‌ها',
               title: 'دوره‌های من',
-              subtitle: 'دوره حضوری یا آنلاین را بر اساس علاقه‌تان انتخاب کنید.',
+              subtitle:
+                  'دوره حضوری یا آنلاین را بر اساس علاقه‌تان انتخاب کنید.',
             ),
             const SizedBox(height: 24),
             TextField(
@@ -131,14 +132,18 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                     chip<CourseType>(v.label, v, filter.type, notifier.setType),
                 ]),
                 group('سطح', [
-                  chip<CourseLevel>('همه', null, filter.level, notifier.setLevel),
+                  chip<CourseLevel>(
+                      'همه', null, filter.level, notifier.setLevel),
                   for (final v in CourseLevel.values)
-                    chip<CourseLevel>(v.label, v, filter.level, notifier.setLevel),
+                    chip<CourseLevel>(
+                        v.label, v, filter.level, notifier.setLevel),
                 ]),
                 group('موضوع', [
-                  chip<CourseCategory>('همه', null, filter.category, notifier.setCategory),
+                  chip<CourseCategory>(
+                      'همه', null, filter.category, notifier.setCategory),
                   for (final v in CourseCategory.values)
-                    chip<CourseCategory>(v.label, v, filter.category, notifier.setCategory),
+                    chip<CourseCategory>(
+                        v.label, v, filter.category, notifier.setCategory),
                 ]),
               ],
             ),

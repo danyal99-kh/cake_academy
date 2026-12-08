@@ -38,7 +38,6 @@ class CourseDetailsPage extends ConsumerWidget {
     }
 
     return PublicScaffold(
-      onRefresh: _onRefresh,
       child: async.when(
         loading: () => const SizedBox(height: 480, child: LoadingView()),
         error: (e, _) => e is NotFoundFailure
