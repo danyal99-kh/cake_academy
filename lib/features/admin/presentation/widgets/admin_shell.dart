@@ -4,14 +4,20 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/refresh/refreshable_scroll.dart';
 import '../../../authentication/presentation/auth_providers.dart';
 
 enum AdminTab {
-  dashboard('داشبورد', Icons.dashboard_outlined, Icons.dashboard_rounded, AppRoutes.adminDashboard),
-  courses('دوره‌ها', Icons.cake_outlined, Icons.cake_rounded, AppRoutes.adminCourses),
-  sessions('جلسات', Icons.event_outlined, Icons.event_rounded, AppRoutes.adminSessions),
-  enrollments('ثبت‌جان‌ها', Icons.receipt_long_outlined, Icons.receipt_long_rounded, AppRoutes.adminEnrollments),
-  settings('تنظیمات', Icons.settings_outlined, Icons.settings_rounded, AppRoutes.adminSettings);
+  dashboard('داشبورد', Icons.dashboard_outlined, Icons.dashboard_rounded,
+      AppRoutes.adminDashboard),
+  courses('دوره‌ها', Icons.cake_outlined, Icons.cake_rounded,
+      AppRoutes.adminCourses),
+  sessions('جلسات', Icons.event_outlined, Icons.event_rounded,
+      AppRoutes.adminSessions),
+  enrollments('ثبت‌نام‌ها', Icons.receipt_long_outlined,
+      Icons.receipt_long_rounded, AppRoutes.adminEnrollments),
+  settings('تنظیمات', Icons.settings_outlined, Icons.settings_rounded,
+      AppRoutes.adminSettings);
 
   const AdminTab(this.label, this.icon, this.selectedIcon, this.route);
   final String label;
@@ -22,8 +28,6 @@ enum AdminTab {
 
 /// Mobile-first admin frame: bottom NavigationBar on phones, NavigationRail
 /// from 840px up. Content scrolls and is centered with a max width.
-/// If [onRefresh] is provided, the scrollable body is wrapped in a
-/// [RefreshIndicator] for pull-to-refresh on mobile.
 class AdminShell extends ConsumerWidget {
   const AdminShell({
     super.key,
@@ -33,6 +37,7 @@ class AdminShell extends ConsumerWidget {
     this.floatingActionButton,
     this.onBack,
     this.onRefresh,
+    this.skeleton,
   });
 
   final AdminTab current;
@@ -43,8 +48,9 @@ class AdminShell extends ConsumerWidget {
   /// When set, shows a back arrow (used by detail/form pages).
   final VoidCallback? onBack;
 
-  /// Pull-to-refresh callback. Invalidates Riverpod providers and fetches fresh data.
-  final RefreshCallback? onRefresh;
+  /// null => بدون Pull-to-Refresh.
+  final Future<void> Function()? onRefresh;
+  final WidgetBuilder? skeleton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,8 +59,20 @@ class AdminShell extends ConsumerWidget {
 
     void select(int i) => context.go(AdminTab.values[i].route);
 
-    final scrollable = SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, floatingActionButton == null ? 24 : 96),
+    final body = RefreshableScroll(
+      onRefresh: onRefresh,
+      // Skeleton هم داخل همان ستون حداکثر ۱۰۰۰ پیکسلی قرار می‌گیرد.
+      skeleton: skeleton == null
+          ? null
+          : (ctx) => Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: skeleton!(ctx),
+                ),
+              ),
+      padding: EdgeInsets.fromLTRB(
+          16, 16, 16, floatingActionButton == null ? 24 : 96),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -63,14 +81,6 @@ class AdminShell extends ConsumerWidget {
         ),
       ),
     );
-
-    final body = onRefresh != null
-        ? RefreshIndicator(
-            onRefresh: onRefresh!,
-            color: AppColors.pink,
-            child: scrollable,
-          )
-        : scrollable;
 
     return Scaffold(
       appBar: AppBar(

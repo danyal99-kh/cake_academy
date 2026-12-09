@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,14 +21,6 @@ import 'student_shell.dart';
 class StudentDashboardPage extends ConsumerWidget {
   const StudentDashboardPage({super.key});
 
-  /// Pull-to-refresh: fetch fresh enrollments and settings.
-  Future<void> _onRefresh(WidgetRef ref) async {
-    ref.invalidate(myEnrollmentsProvider);
-    ref.invalidate(academySettingsProvider);
-    await ref.read(myEnrollmentsProvider.future);
-    await ref.read(academySettingsProvider.future);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
@@ -35,7 +29,11 @@ class StudentDashboardPage extends ConsumerWidget {
 
     return StudentShell(
       current: StudentTab.dashboard,
-      onRefresh: () => _onRefresh(ref),
+      onRefresh: () => reloadAll([
+        () => ref.reload(myEnrollmentsProvider),
+        () => ref.reload(academySettingsProvider),
+      ]),
+      skeleton: (_) => const StudentDashboardSkeleton(),
       child: PageSection(
         verticalPadding: 16,
         child: user == null
@@ -45,10 +43,12 @@ class StudentDashboardPage extends ConsumerWidget {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text('سلام، ${user.firstName} عزیز، خوش آمدید!', style: t.headlineMedium),
+                    child: Text('سلام، ${user.firstName} عزیز، خوش آمدید!',
+                        style: t.headlineMedium),
                   ),
                   const SizedBox(height: 4),
-                  Text('وضعیت ثبت‌جان‌های خود را از اینجا دنبال کنید.', style: t.bodyLarge),
+                  Text('وضعیت ثبت‌جان‌های خود را از اینجا دنبال کنید.',
+                      style: t.bodyLarge),
                   const SizedBox(height: 20),
                   _ProfileCard(
                     name: user.fullName,
@@ -57,7 +57,9 @@ class StudentDashboardPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   async.when(
-                    loading: () => const SizedBox(height: 200, child: LoadingView()),
+                    skipError: true,
+                    loading: () =>
+                        const SizedBox(height: 200, child: LoadingView()),
                     error: (_, __) => ErrorView(
                       onRetry: () => ref.invalidate(myEnrollmentsProvider),
                     ),
@@ -73,7 +75,8 @@ class StudentDashboardPage extends ConsumerWidget {
 }
 
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.name, required this.mobile, required this.onEdit});
+  const _ProfileCard(
+      {required this.name, required this.mobile, required this.onEdit});
   final String name;
   final String mobile;
   final VoidCallback onEdit;
@@ -89,7 +92,8 @@ class _ProfileCard extends StatelessWidget {
             CircleAvatar(
               radius: 26,
               backgroundColor: AppColors.pink.withValues(alpha: 0.5),
-              child: const Icon(Icons.person_rounded, color: AppColors.charcoal),
+              child:
+                  const Icon(Icons.person_rounded, color: AppColors.charcoal),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -126,14 +130,16 @@ class _Content extends StatelessWidget {
     final pendingPayment = by({EnrollmentStatus.pendingPayment});
     final underReview = by({EnrollmentStatus.pendingReview});
     final confirmed = by({EnrollmentStatus.confirmed});
-    final active = by({EnrollmentStatus.pendingPayment, EnrollmentStatus.pendingReview});
+    final active =
+        by({EnrollmentStatus.pendingPayment, EnrollmentStatus.pendingReview});
     final history = by({EnrollmentStatus.rejected, EnrollmentStatus.expired});
 
     if (enrollments.isEmpty) {
       return Card(
         child: EmptyView(
           title: 'هنوز ثبت‌جان نکرده‌اید',
-          message: 'از میان دوره‌های حضوری و آنلاین، دوره مناسب خود را انتخاب کنید.',
+          message:
+              'از میان دوره‌های حضوری و آنلاین، دوره مناسب خود را انتخاب کنید.',
           actionLabel: 'مشاهده دوره‌ها',
           onAction: () => context.go(AppRoutes.courses),
         ),
@@ -156,7 +162,8 @@ class _Content extends StatelessWidget {
           ),
         );
 
-    Widget section(String title, List<Enrollment> list, String emptyText) => Column(
+    Widget section(String title, List<Enrollment> list, String emptyText) =>
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: t.headlineSmall),
@@ -178,12 +185,14 @@ class _Content extends StatelessWidget {
           children: [
             stat('در انتظار پرداخت', pendingPayment.length, AppColors.butter),
             stat('در انتظار بررسی', underReview.length, AppColors.lavender),
-            stat('ثبت‌جان‌های تاییدشده', confirmed.length, const Color(0xFFCDE8D8)),
+            stat('ثبت‌جان‌های تاییدشده', confirmed.length,
+                const Color(0xFFCDE8D8)),
           ],
         ),
         const SizedBox(height: 28),
         section('ثبت‌جان‌های فعال', active, 'ثبت‌جان فعالی ندارید.'),
-        section('ثبت‌جان‌های تاییدشده', confirmed, 'هنوز ثبت‌جان قطعی‌ای ندارید.'),
+        section(
+            'ثبت‌جان‌های تاییدشده', confirmed, 'هنوز ثبت‌جان قطعی‌ای ندارید.'),
         section('تاریخچه', history.take(4).toList(), 'تاریخچه‌ای وجود ندارد.'),
         if (history.length > 4)
           AppButton(
@@ -232,7 +241,8 @@ class _QuickActions extends ConsumerWidget {
                   : () async {
                       final ok = await openTelegram(settings.telegramUsername);
                       if (!ok && context.mounted) {
-                        showAppSnack(context, 'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
+                        showAppSnack(context,
+                            'متأسفانه باز کردن تلگرام ممکن نشد. لطفاً برنامه تلگرام را باز کنید.');
                       }
                     },
             ),

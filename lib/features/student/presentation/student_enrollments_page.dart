@@ -1,9 +1,11 @@
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/refresh/refreshable_scroll.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../shared/widgets/page_section.dart';
 import '../../enrollment/domain/enrollment.dart';
@@ -21,12 +23,6 @@ class StudentEnrollmentsPage extends ConsumerStatefulWidget {
 class _State extends ConsumerState<StudentEnrollmentsPage> {
   EnrollmentStatus? _filter;
 
-  /// Pull-to-refresh: fetch fresh enrollments.
-  Future<void> _onRefresh() async {
-    ref.invalidate(myEnrollmentsProvider);
-    await ref.read(myEnrollmentsProvider.future);
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -34,7 +30,8 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
 
     return StudentShell(
       current: StudentTab.enrollments,
-      onRefresh: _onRefresh,
+      onRefresh: () => ref.reload(myEnrollmentsProvider),
+      skeleton: (_) => const StudentEnrollmentsSkeleton(),
       child: PageSection(
         verticalPadding: 16,
         child: Column(
@@ -42,7 +39,7 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
           children: [
             Semantics(
               header: true,
-              child: Text('ثبت‌جان‌های من', style: t.headlineMedium),
+              child: Text('ثبت‌نام‌های من', style: t.headlineMedium),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -66,6 +63,7 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
             ),
             const SizedBox(height: 20),
             async.when(
+              skipError: true,
               loading: () => const SizedBox(height: 240, child: LoadingView()),
               error: (_, __) => ErrorView(
                 onRetry: () => ref.invalidate(myEnrollmentsProvider),
@@ -77,13 +75,15 @@ class _State extends ConsumerState<StudentEnrollmentsPage> {
                 if (list.isEmpty) {
                   return EmptyView(
                     title: all.isEmpty
-                        ? 'هنوز ثبت‌جان ندارید'
-                        : 'ثبت‌جان با این وضعیت پیدا نشد',
+                        ? 'هنوز ثبت‌نامی ندارید'
+                        : 'ثبت‌نامی با این وضعیت پیدا نشد',
                     message: all.isEmpty
-                        ? 'دوره مورد نظرتان را انتخاب کنید و ثبت‌جان را شروع کنید.'
+                        ? 'دوره مورد نظرتان را انتخاب کنید و ثبت‌نام را شروع کنید.'
                         : null,
                     actionLabel: all.isEmpty ? 'مشاهده دوره‌ها' : null,
-                    onAction: all.isEmpty ? () => context.go(AppRoutes.courses) : null,
+                    onAction: all.isEmpty
+                        ? () => context.go(AppRoutes.courses)
+                        : null,
                   );
                 }
                 return EnrollmentGrid(items: list);

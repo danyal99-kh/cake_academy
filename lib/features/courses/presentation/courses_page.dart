@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -90,6 +92,8 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
         );
 
     return PublicScaffold(
+      onRefresh: () => ref.reload(courseOverviewsProvider),
+      skeleton: (_) => const CoursesPageSkeleton(),
       child: PageSection(
         verticalPadding: 40,
         child: Column(
@@ -175,6 +179,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
             ),
             const SizedBox(height: 12),
             async.when(
+              skipError: true,
               loading: () => const SizedBox(height: 280, child: LoadingView()),
               error: (e, _) => ErrorView(
                 onRetry: () => ref.invalidate(courseOverviewsProvider),

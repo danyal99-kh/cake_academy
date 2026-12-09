@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +25,8 @@ class AdminSessionsPage extends ConsumerStatefulWidget {
 class _State extends ConsumerState<AdminSessionsPage> {
   String? _courseFilter;
 
-  Future<void> _openEditor(List<Course> courses, {CourseSession? session}) async {
+  Future<void> _openEditor(List<Course> courses,
+      {CourseSession? session}) async {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -34,7 +37,8 @@ class _State extends ConsumerState<AdminSessionsPage> {
     );
     if (saved == true) {
       messenger.showSnackBar(SnackBar(
-        content: Text(session == null ? 'گروه ساخته شد.' : 'تغییرات گروه ذخیره شد.'),
+        content:
+            Text(session == null ? 'گروه ساخته شد.' : 'تغییرات گروه ذخیره شد.'),
       ));
     }
   }
@@ -45,7 +49,8 @@ class _State extends ConsumerState<AdminSessionsPage> {
       await ref.read(adminRepositoryProvider).setRegistrationOpen(s.id, open);
       refreshAdminData(ref);
       messenger.showSnackBar(SnackBar(
-        content: Text(open ? 'ثبت‌نام این گروه باز شد.' : 'ثبت‌نام این گروه بسته شد.'),
+        content: Text(
+            open ? 'ثبت‌نام این گروه باز شد.' : 'ثبت‌نام این گروه بسته شد.'),
       ));
     } on AppFailure catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
@@ -57,19 +62,29 @@ class _State extends ConsumerState<AdminSessionsPage> {
     final sessionsAsync = ref.watch(adminSessionsProvider);
     final coursesAsync = ref.watch(adminCoursesProvider);
     final courses = coursesAsync.valueOrNull ?? const <AdminCourseItem>[];
-    final editable = [for (final i in courses) if (!i.course.isArchived) i.course];
+    final editable = [
+      for (final i in courses)
+        if (!i.course.isArchived) i.course
+    ];
 
     return AdminShell(
       current: AdminTab.sessions,
       title: 'مدیریت جلسات',
+      onRefresh: () => reloadAll([
+        () => ref.reload(adminSessionsProvider),
+        () => ref.reload(adminCoursesProvider),
+      ]),
+      skeleton: (_) => const AdminListSkeleton(withFilters: false),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: editable.isEmpty ? null : () => _openEditor(editable),
         icon: const Icon(Icons.add_rounded),
         label: const Text('گروه جدید'),
       ),
       child: sessionsAsync.when(
+        skipError: true,
         loading: () => const SizedBox(height: 300, child: LoadingView()),
-        error: (_, __) => ErrorView(onRetry: () => ref.invalidate(adminSessionsProvider)),
+        error: (_, __) =>
+            ErrorView(onRetry: () => ref.invalidate(adminSessionsProvider)),
         data: (all) {
           final byId = {for (final i in courses) i.course.id: i.course};
           final list = _courseFilter == null
@@ -79,17 +94,20 @@ class _State extends ConsumerState<AdminSessionsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               InputDecorator(
-                decoration: const InputDecoration(labelText: 'فیلتر بر اساس دوره'),
+                decoration:
+                    const InputDecoration(labelText: 'فیلتر بر اساس دوره'),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String?>(
                     isExpanded: true,
                     value: _courseFilter,
                     items: [
-                      const DropdownMenuItem<String?>(value: null, child: Text('همه دوره‌ها')),
+                      const DropdownMenuItem<String?>(
+                          value: null, child: Text('همه دوره‌ها')),
                       for (final i in courses)
                         DropdownMenuItem<String?>(
                           value: i.course.id,
-                          child: Text(i.course.title, overflow: TextOverflow.ellipsis),
+                          child: Text(i.course.title,
+                              overflow: TextOverflow.ellipsis),
                         ),
                     ],
                     onChanged: (v) => setState(() => _courseFilter = v),
@@ -167,21 +185,27 @@ class _SessionTile extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 6, children: [
               InfoChip(label: status, color: color),
               if (course != null) InfoChip(label: course!.type.label),
-              if (s.meetings.isNotEmpty) InfoChip(label: '${s.meetings.length} جلسه'),
+              if (s.meetings.isNotEmpty)
+                InfoChip(label: '${s.meetings.length} جلسه'),
             ]),
             const SizedBox(height: 10),
-            Text('شروع: ${DateFormatters.weekdayDate(s.startDate)}', style: t.bodySmall),
-            Text('پایان: ${DateFormatters.date(s.endDate)}', style: t.bodySmall),
+            Text('شروع: ${DateFormatters.weekdayDate(s.startDate)}',
+                style: t.bodySmall),
+            Text('پایان: ${DateFormatters.date(s.endDate)}',
+                style: t.bodySmall),
             Text(
               'ثبت‌نام: ${DateFormatters.date(s.registrationOpensAt)} تا ${DateFormatters.date(s.registrationClosesAt)}',
               style: t.bodySmall,
             ),
-            if (s.location != null) Text('مکان: ${s.location}', style: t.bodySmall),
+            if (s.location != null)
+              Text('مکان: ${s.location}', style: t.bodySmall),
             const SizedBox(height: 10),
             Semantics(
               label: 'ظرفیت ${s.reservedCount} از ${s.capacity}',
               child: LinearProgressIndicator(
-                value: s.capacity == 0 ? 0 : (s.reservedCount / s.capacity).clamp(0, 1).toDouble(),
+                value: s.capacity == 0
+                    ? 0
+                    : (s.reservedCount / s.capacity).clamp(0, 1).toDouble(),
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(8),
                 color: AppColors.pink,

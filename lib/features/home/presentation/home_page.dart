@@ -1,6 +1,8 @@
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/refresh/refreshable_scroll.dart';
 import '../../../shared/widgets/public_scaffold.dart';
 import '../../academy/presentation/academy_providers.dart';
 import '../../courses/presentation/providers/course_providers.dart';
@@ -10,18 +12,15 @@ import 'widgets/home_sections.dart';
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
-  /// Pull-to-refresh: fetch fresh courses and site settings.
-  Future<void> _onRefresh(WidgetRef ref) async {
-    ref.invalidate(courseOverviewsProvider);
-    ref.invalidate(academySettingsProvider);
-    await ref.read(courseOverviewsProvider.future);
-    await ref.read(academySettingsProvider.future);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const PublicScaffold(
-      child: Column(
+    return PublicScaffold(
+      onRefresh: () => reloadAll([
+        () => ref.reload(courseOverviewsProvider),
+        () => ref.reload(academySettingsProvider),
+      ]),
+      skeleton: (_) => const HomePageSkeleton(),
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           HomeHero(),

@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../shared/widgets/public_scaffold.dart';
 
 enum StudentTab {
   dashboard('داشبورد', AppRoutes.studentDashboard, Icons.dashboard_outlined),
-  enrollments('ثبت‌جان‌های من', AppRoutes.studentEnrollments, Icons.receipt_long_outlined),
-  profile('پروفایل من', AppRoutes.studentProfile, Icons.person_outline_rounded);
+  enrollments('ثبت‌نام‌های من', AppRoutes.studentEnrollments,
+      Icons.receipt_long_outlined),
+  profile('پروفایل', AppRoutes.studentProfile, Icons.person_outline_rounded);
 
   const StudentTab(this.label, this.route, this.icon);
   final String label;
@@ -18,23 +20,25 @@ enum StudentTab {
 }
 
 /// Page frame for the student area: site header + tab bar + content.
-/// If [onRefresh] is provided, the content area is wrapped in a
-/// [RefreshIndicator] for pull-to-refresh on mobile.
 class StudentShell extends StatelessWidget {
   const StudentShell({
     super.key,
     required this.current,
     required this.child,
     this.onRefresh,
+    this.skeleton,
   });
+
   final StudentTab current;
   final Widget child;
-  /// Pull-to-refresh callback. Invalidates Riverpod providers and fetches fresh data.
-  final RefreshCallback? onRefresh;
+
+  /// null => بدون Pull-to-Refresh (مثلاً صفحه پروفایل).
+  final Future<void> Function()? onRefresh;
+  final WidgetBuilder? skeleton;
 
   @override
   Widget build(BuildContext context) {
-    final tabsBar = ContentContainer(
+    final tabs = ContentContainer(
       verticalPadding: 16,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -56,21 +60,31 @@ class StudentShell extends StatelessWidget {
       ),
     );
 
-    final content = onRefresh != null
-        ? RefreshIndicator(
-            onRefresh: onRefresh!,
-            color: AppColors.pink,
-            child: child,
-          )
-        : child;
+    // تب‌ها هم هنگام Loading به Skeleton تبدیل می‌شوند (جابه‌جایی چیدمان نداریم).
+    const tabsSkeleton = ContentContainer(
+      verticalPadding: 16,
+      child: Row(
+        children: const [
+          Bone(width: 100, height: 40, radius: 10),
+          SizedBox(width: 8),
+          Bone(width: 130, height: 40, radius: 10),
+          SizedBox(width: 8),
+          Bone(width: 90, height: 40, radius: 10),
+        ],
+      ),
+    );
 
     return PublicScaffold(
+      onRefresh: onRefresh,
+      skeleton: skeleton == null
+          ? null
+          : (ctx) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [tabsSkeleton, skeleton!(ctx)],
+              ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          tabsBar,
-          content,
-        ],
+        children: [tabs, child],
       ),
     );
   }

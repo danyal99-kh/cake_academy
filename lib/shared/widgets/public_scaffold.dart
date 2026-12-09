@@ -1,3 +1,4 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,10 +11,6 @@ import '../../core/widgets/brand_mark.dart';
 import '../../features/authentication/presentation/auth_providers.dart';
 import '../../app/router/auth_guard.dart' show homeFor;
 import 'site_footer.dart';
-import '../../core/widgets/pull_to_refresh.dart';
-import '../../features/academy/presentation/academy_providers.dart';
-import '../../features/courses/presentation/providers/course_providers.dart';
-import '../../features/enrollment/presentation/enrollment_providers.dart';
 
 const _navItems = <(String, String, IconData)>[
   ('خانه', AppRoutes.home, Icons.home_outlined),
@@ -25,53 +22,32 @@ const _navItems = <(String, String, IconData)>[
 /// Shell for all public pages: responsive header, drawer (mobile), footer.
 /// If [onRefresh] is provided, the body is wrapped in a [RefreshIndicator]
 /// so users can pull-to-refresh on mobile. Desktop scrolling is unaffected.
-class PublicScaffold extends ConsumerWidget {
-  const PublicScaffold({super.key, required this.child});
+
+class PublicScaffold extends StatelessWidget {
+  const PublicScaffold(
+      {super.key, required this.child, this.onRefresh, this.skeleton});
   final Widget child;
 
-  Future<void> _safe(Future<void> f) async {
-    try {
-      await f;
-    } catch (_) {}
-  }
-
-  Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(courseOverviewsProvider);
-    ref.invalidate(courseOverviewProvider);
-    ref.invalidate(academySettingsProvider);
-    ref.invalidate(myEnrollmentsProvider);
-    ref.invalidate(enrollmentProvider);
-    await Future.wait([
-      _safe(ref.read(courseOverviewsProvider.future)),
-      _safe(ref.read(academySettingsProvider.future)),
-    ]);
-  }
+  /// null => static page: no pull-to-refresh, no loading state.
+  final Future<void> Function()? onRefresh;
+  final WidgetBuilder? skeleton;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return PullToRefresh(
-      onRefresh: () => _refresh(ref),
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: const PublicHeader(),
-        drawer: context.isDesktop ? null : const PublicDrawer(),
-        body: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          padding: const EdgeInsets.only(top: PublicHeader.height),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: MediaQuery.sizeOf(context).height * 0.6,
-                ),
-                child: child,
-              ),
-              const SiteFooter(),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: const PublicHeader(),
+      drawer: context.isDesktop ? null : const PublicDrawer(),
+      body: RefreshableScroll(
+        onRefresh: onRefresh,
+        skeleton: skeleton,
+        edgeOffset: PublicHeader.height,
+        padding: const EdgeInsets.only(top: PublicHeader.height),
+        footer: const SiteFooter(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+              minHeight: MediaQuery.sizeOf(context).height * 0.6),
+          child: child,
         ),
       ),
     );

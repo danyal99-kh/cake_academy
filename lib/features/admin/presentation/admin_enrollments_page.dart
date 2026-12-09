@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -52,7 +54,9 @@ class _State extends ConsumerState<AdminEnrollmentsPage> {
     if (_status != null && e.status != _status) return false;
     final q = Formatters.toLatinDigits(_query).trim().toLowerCase();
     if (q.isEmpty) return true;
-    final hay = '${e.studentName} ${e.studentMobile} ${e.trackingCode} ${e.courseTitle}'.toLowerCase();
+    final hay =
+        '${e.studentName} ${e.studentMobile} ${e.trackingCode} ${e.courseTitle}'
+            .toLowerCase();
     return hay.contains(q);
   }
 
@@ -62,6 +66,8 @@ class _State extends ConsumerState<AdminEnrollmentsPage> {
     return AdminShell(
       current: AdminTab.enrollments,
       title: 'مدیریت ثبت‌نام‌ها',
+      onRefresh: () => ref.reload(adminEnrollmentsProvider),
+      skeleton: (_) => const AdminEnrollmentsSkeleton(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -95,13 +101,16 @@ class _State extends ConsumerState<AdminEnrollmentsPage> {
           const SizedBox(height: 16),
           async.when(
             loading: () => const SizedBox(height: 260, child: LoadingView()),
-            error: (_, __) => ErrorView(onRetry: () => ref.invalidate(adminEnrollmentsProvider)),
+            error: (_, __) => ErrorView(
+                onRetry: () => ref.invalidate(adminEnrollmentsProvider)),
             data: (all) {
               final list = all.where(_match).toList();
               if (list.isEmpty) {
                 return EmptyView(
                   icon: Icons.inbox_outlined,
-                  title: all.isEmpty ? 'هنوز ثبت‌جانی انجام نشده' : 'موردی پیدا نشد',
+                  title: all.isEmpty
+                      ? 'هنوز ثبت‌جانی انجام نشده'
+                      : 'موردی پیدا نشد',
                   message: all.isEmpty ? null : 'جستجو یا فیلتر را تغییر دهید.',
                 );
               }
@@ -153,7 +162,8 @@ class _EnrollmentTile extends StatelessWidget {
               Row(
                 children: [
                   LtrText(e.trackingCode,
-                      style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      style:
+                          t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                   const Spacer(),
                   Text(DateFormatters.date(e.createdAt), style: t.bodySmall),
                 ],

@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -134,7 +136,8 @@ class _State extends ConsumerState<AdminCoursesPage> {
     return AdminShell(
       current: AdminTab.courses,
       title: 'مدیریت دوره‌ها',
-      onRefresh: _onRefresh,
+      onRefresh: () => ref.reload(adminCoursesProvider),
+      skeleton: (_) => const AdminListSkeleton(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.go(AppRoutes.adminCourseCreate),
         icon: const Icon(Icons.add_rounded),

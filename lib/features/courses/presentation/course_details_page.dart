@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,15 +32,11 @@ class CourseDetailsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(courseOverviewProvider(slug));
-
-    /// Pull-to-refresh: fetch fresh course overview.
-    Future<void> _onRefresh() async {
-      ref.invalidate(courseOverviewProvider(slug));
-      await ref.read(courseOverviewProvider(slug).future);
-    }
-
     return PublicScaffold(
+      onRefresh: () => ref.reload(courseOverviewProvider(slug)),
+      skeleton: (_) => const CourseDetailsSkeleton(),
       child: async.when(
+        skipError: true,
         loading: () => const SizedBox(height: 480, child: LoadingView()),
         error: (e, _) => e is NotFoundFailure
             ? SizedBox(

@@ -1,3 +1,5 @@
+import 'package:cake_academy/core/refresh/refreshable_scroll.dart';
+import 'package:cake_academy/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,10 +28,12 @@ class AdminDashboardPage extends ConsumerWidget {
     return AdminShell(
       current: AdminTab.dashboard,
       title: 'داشبورد مدیریت',
-      onRefresh: () => _onRefresh(ref),
+      onRefresh: () => ref.reload(adminDashboardProvider),
+      skeleton: (_) => const AdminDashboardSkeleton(),
       child: async.when(
         loading: () => const SizedBox(height: 300, child: LoadingView()),
-        error: (_, __) => ErrorView(onRetry: () => ref.invalidate(adminDashboardProvider)),
+        error: (_, __) =>
+            ErrorView(onRetry: () => ref.invalidate(adminDashboardProvider)),
         data: (d) => _Body(data: d),
       ),
     );
@@ -46,14 +50,27 @@ class _Body extends StatelessWidget {
     final s = data.stats;
 
     final tiles = <_Tile>[
-      _Tile('در انتظار بررسی', s.pendingReview, Icons.hourglass_top_rounded,
-          AppColors.lavender, AppRoutes.adminEnrollmentsFiltered('pendingReview'),
+      _Tile(
+          'در انتظار بررسی',
+          s.pendingReview,
+          Icons.hourglass_top_rounded,
+          AppColors.lavender,
+          AppRoutes.adminEnrollmentsFiltered('pendingReview'),
           highlight: s.pendingReview > 0),
-      _Tile('در انتظار پرداخت', s.pendingPayment, Icons.payments_outlined,
-          AppColors.butter, AppRoutes.adminEnrollmentsFiltered('pendingPayment')),
-      _Tile('ثبت‌جان‌های تاییدشده', s.confirmed, Icons.verified_outlined,
-          const Color(0xFFCDE8D8), AppRoutes.adminEnrollmentsFiltered('confirmed')),
-      _Tile('کل دوره‌ها', s.totalCourses, Icons.cake_outlined, AppColors.pink, AppRoutes.adminCourses),
+      _Tile(
+          'در انتظار پرداخت',
+          s.pendingPayment,
+          Icons.payments_outlined,
+          AppColors.butter,
+          AppRoutes.adminEnrollmentsFiltered('pendingPayment')),
+      _Tile(
+          'ثبت‌جان‌های تاییدشده',
+          s.confirmed,
+          Icons.verified_outlined,
+          const Color(0xFFCDE8D8),
+          AppRoutes.adminEnrollmentsFiltered('confirmed')),
+      _Tile('کل دوره‌ها', s.totalCourses, Icons.cake_outlined, AppColors.pink,
+          AppRoutes.adminCourses),
       _Tile('دوره‌های منتشرشده', s.publishedCourses, Icons.public_rounded,
           AppColors.pink, AppRoutes.adminCourses),
       _Tile('گروه‌های فعال', s.activeSessions, Icons.event_available_outlined,
@@ -80,8 +97,8 @@ class _Body extends StatelessWidget {
                   ),
                   AppButton(
                     label: 'بررسی',
-                    onPressed: () => context
-                        .go(AppRoutes.adminEnrollmentsFiltered('pendingReview')),
+                    onPressed: () => context.go(
+                        AppRoutes.adminEnrollmentsFiltered('pendingReview')),
                   ),
                 ],
               ),
@@ -96,7 +113,9 @@ class _Body extends StatelessWidget {
           return Wrap(
             spacing: gap,
             runSpacing: gap,
-            children: [for (final tile in tiles) SizedBox(width: w, child: tile)],
+            children: [
+              for (final tile in tiles) SizedBox(width: w, child: tile)
+            ],
           );
         }),
         const SizedBox(height: 28),
@@ -106,7 +125,8 @@ class _Body extends StatelessWidget {
           const Card(
             child: EmptyView(
               title: 'هنوز فعالیتی ثبت نشده است',
-              message: 'با ثبت‌جان هنرجویان، فعالیت‌ها اینجا نمایش داده می‌شود.',
+              message:
+                  'با ثبت‌جان هنرجویان، فعالیت‌ها اینجا نمایش داده می‌شود.',
             ),
           )
         else
@@ -161,7 +181,8 @@ class _Tile extends StatelessWidget {
                 Icon(icon, size: 22),
                 const SizedBox(height: 8),
                 Text('$value', style: t.headlineMedium),
-                Text(label, style: t.bodySmall?.copyWith(color: AppColors.charcoal)),
+                Text(label,
+                    style: t.bodySmall?.copyWith(color: AppColors.charcoal)),
               ],
             ),
           ),
@@ -180,7 +201,8 @@ class _ActivityTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return ListTile(
       onTap: () => context.go(AppRoutes.adminEnrollment(item.enrollmentId)),
-      title: Text('${item.studentName} - ${item.courseTitle}', style: t.titleSmall),
+      title: Text('${item.studentName} - ${item.courseTitle}',
+          style: t.titleSmall),
       subtitle: Text('${item.message}\n${DateFormatters.dateTime(item.at)}',
           style: t.bodySmall),
       isThreeLine: true,
