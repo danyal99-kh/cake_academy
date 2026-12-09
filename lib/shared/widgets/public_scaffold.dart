@@ -174,6 +174,7 @@ class PublicHeader extends ConsumerWidget implements PreferredSizeWidget {
                           icon: user.isAdmin
                               ? Icons.dashboard_outlined
                               : Icons.person_outline_rounded,
+                          compact: true,
                           onPressed: () => context.go(homeFor(user.role)),
                         ),
                         if (desktop) ...[

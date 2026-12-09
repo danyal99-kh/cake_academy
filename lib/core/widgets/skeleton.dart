@@ -158,15 +158,15 @@ class CourseCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Bone(radius: 0, height: double.infinity),
+          AspectRatio(
+            aspectRatio: context.isMobile ? 2.2 : 4 / 3,
+            child: const Bone(radius: 0, height: double.infinity),
           ),
           Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
+            padding: EdgeInsets.all(context.isMobile ? 12 : 18),
+            child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Bone(width: 70, height: 12),
                   SizedBox(height: 8),
                   BoneLines(fractions: [1, .7], height: 18),
@@ -262,9 +262,9 @@ class HomePageSkeleton extends StatelessWidget {
         PageSection(
           child: LayoutBuilder(builder: (context, c) {
             final wide = c.maxWidth >= 800;
-            final text = Column(
+            const text = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Bone(width: 180, height: 28, radius: 999),
                 SizedBox(height: 20),
                 BoneLines(fractions: [1, .8], height: 32, gap: 10),
@@ -284,7 +284,7 @@ class HomePageSkeleton extends StatelessWidget {
             );
             return wide
                 ? Row(children: [
-                    Expanded(flex: 6, child: text),
+                    const Expanded(flex: 6, child: text),
                     const SizedBox(width: 56),
                     Expanded(flex: 5, child: img),
                   ])

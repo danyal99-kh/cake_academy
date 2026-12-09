@@ -64,7 +64,7 @@ class _Body extends StatelessWidget {
           AppColors.butter,
           AppRoutes.adminEnrollmentsFiltered('pendingPayment')),
       _Tile(
-          'ثبت‌جان‌های تاییدشده',
+          'ثبت‌نام‌های تاییدشده',
           s.confirmed,
           Icons.verified_outlined,
           const Color(0xFFCDE8D8),
@@ -126,7 +126,7 @@ class _Body extends StatelessWidget {
             child: EmptyView(
               title: 'هنوز فعالیتی ثبت نشده است',
               message:
-                  'با ثبت‌جان هنرجویان، فعالیت‌ها اینجا نمایش داده می‌شود.',
+                  'با ثبت‌نام هنرجویان، فعالیت‌ها اینجا نمایش داده می‌شود.',
             ),
           )
         else

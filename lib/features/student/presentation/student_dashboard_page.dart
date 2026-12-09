@@ -47,7 +47,7 @@ class StudentDashboardPage extends ConsumerWidget {
                         style: t.headlineMedium),
                   ),
                   const SizedBox(height: 4),
-                  Text('وضعیت ثبت‌جان‌های خود را از اینجا دنبال کنید.',
+                  Text('وضعیت ثبت‌نام‌های خود را از اینجا دنبال کنید.',
                       style: t.bodyLarge),
                   const SizedBox(height: 20),
                   _ProfileCard(
@@ -137,7 +137,7 @@ class _Content extends StatelessWidget {
     if (enrollments.isEmpty) {
       return Card(
         child: EmptyView(
-          title: 'هنوز ثبت‌جان نکرده‌اید',
+          title: 'هنوز ثبت‌نام نکرده‌اید',
           message:
               'از میان دوره‌های حضوری و آنلاین، دوره مناسب خود را انتخاب کنید.',
           actionLabel: 'مشاهده دوره‌ها',
@@ -185,14 +185,14 @@ class _Content extends StatelessWidget {
           children: [
             stat('در انتظار پرداخت', pendingPayment.length, AppColors.butter),
             stat('در انتظار بررسی', underReview.length, AppColors.lavender),
-            stat('ثبت‌جان‌های تاییدشده', confirmed.length,
+            stat('ثبت‌نام‌های تاییدشده', confirmed.length,
                 const Color(0xFFCDE8D8)),
           ],
         ),
         const SizedBox(height: 28),
-        section('ثبت‌جان‌های فعال', active, 'ثبت‌جان فعالی ندارید.'),
+        section('ثبت‌نام‌های فعال', active, 'ثبت‌نام فعالی ندارید.'),
         section(
-            'ثبت‌جان‌های تاییدشده', confirmed, 'هنوز ثبت‌جان قطعی‌ای ندارید.'),
+            'ثبت‌نام‌های تاییدشده', confirmed, 'هنوز ثبت‌نام قطعی‌ای ندارید.'),
         section('تاریخچه', history.take(4).toList(), 'تاریخچه‌ای وجود ندارد.'),
         if (history.length > 4)
           AppButton(

@@ -39,7 +39,7 @@ class AdminSessionDetailView(APIView):
         new_course_id = request.data.get("course_id")
         if new_course_id is not None and str(new_course_id) != str(session.course_id):
             if session.enrollments.exists():
-                return Response({"code": "conflict", "detail": "گ룹 دارای ثبت‌جان است و قابل انتقال به دوره دیگر نیست."}, status=status.HTTP_409_CONFLICT)
+                return Response({"code": "conflict", "detail": "گ룹 دارای ثبت‌نام است و قابل انتقال به دوره دیگر نیست."}, status=status.HTTP_409_CONFLICT)
         # capacity validation
         new_capacity = request.data.get("capacity")
         if new_capacity is not None:

@@ -203,11 +203,11 @@ class _StatusBlock extends StatelessWidget {
                 Text(
                   e.status == EnrollmentStatus.rejected
                       ? 'پرداخت شما تایید نشد'
-                      : 'مهلت ثبت‌جان تمام شد',
+                      : 'مهلت ثبت‌نام تمام شد',
                   style: t.titleLarge,
                 ),
                 const SizedBox(height: 8),
-                Text('رزرو لغو و ظرفیت آزاد شده است. در صورت تمایل دوباره ثبت‌جان کنید.',
+                Text('رزرو لغو و ظرفیت آزاد شده است. در صورت تمایل دوباره ثبت‌نام کنید.',
                     style: t.bodyMedium),
                 const SizedBox(height: 12),
                 AppButton(

@@ -92,7 +92,7 @@ class AdminCourseDetailView(APIView):
         return Response(CourseSerializer(course).data)
 
     def delete(self, request, pk):
-        # با ثبت‌جان، فقط وقتی حذف می‌شود که کلاینت صراحتاً تأیید کرده باشد
+        # با ثبت‌نام، فقط وقتی حذف می‌شود که کلاینت صراحتاً تأیید کرده باشد
         force = str(request.query_params.get("force", "")).lower() in (
             "1",
             "true",
@@ -106,12 +106,12 @@ class AdminCourseDetailView(APIView):
                     return Response(
                         {
                             "code": "has_enrollments",
-                            "detail": f"این دوره {enrollments_count} ثبت‌جان دارد. آیا از حذف آن مطمئن هستید؟",
+                            "detail": f"این دوره {enrollments_count} ثبت‌نام دارد. آیا از حذف آن مطمئن هستید؟",
                         },
                         status=status.HTTP_409_CONFLICT,
                     )
                 title, cid = course.title, course.id
-                # ابتدا ثبت‌جان‌ها (رویدادها CASCADE پاک می‌شوند)، بعد گروه‌ها، بعد دوره
+                # ابتدا ثبت‌نام‌ها (رویدادها CASCADE پاک می‌شوند)، بعد گروه‌ها، بعد دوره
                 course.enrollments.all().delete()
                 course.sessions.all().delete()
                 course.delete()

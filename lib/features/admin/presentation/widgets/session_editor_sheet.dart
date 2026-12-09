@@ -302,7 +302,7 @@ class _SessionEditorSheetState extends ConsumerState<SessionEditorSheet> {
               ],
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('ثبت‌جان باز باشد'),
+                  title: const Text('ثبت‌نام باز باشد'),
                   value: _registrationOpen,
                   onChanged: (v) => setState(() => _registrationOpen = v),
                 ),

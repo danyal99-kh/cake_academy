@@ -46,7 +46,7 @@ def create_enrollment(student, course_slug, session_id):
     # duplicate check
     existing = Enrollment.objects.filter(student=student, session=session, status__in=Enrollment.ACTIVE_STATUSES).first()
     if existing:
-        raise ValueError(("duplicate_enrollment", "شما قبلاً برای این گروه ثبت‌جان کرده‌اید.", existing.id))
+        raise ValueError(("duplicate_enrollment", "شما قبلاً برای این گروه ثبت‌نام کرده‌اید.", existing.id))
 
     with transaction.atomic():
         session = CourseSession.objects.select_for_update().get(pk=session.pk)
@@ -57,7 +57,7 @@ def create_enrollment(student, course_slug, session_id):
         # duplicate re-check under lock
         existing = Enrollment.objects.filter(student=student, session=session, status__in=Enrollment.ACTIVE_STATUSES).first()
         if existing:
-            raise ValueError(("duplicate_enrollment", "شما قبلاً برای این گروه ثبت‌جان کرده‌اید.", existing.id))
+            raise ValueError(("duplicate_enrollment", "شما قبلاً برای این گروه ثبت‌نام کرده‌اید.", existing.id))
 
         enrollment = Enrollment.objects.create(
             student=student,
@@ -76,7 +76,7 @@ def create_enrollment(student, course_slug, session_id):
         EnrollmentEvent.objects.create(
             enrollment=enrollment,
             status="pending_payment",
-            message="ثبت‌جان شما ایجاد شد و در انتظار پرداخت است.",
+            message="ثبت‌نام شما ایجاد شد و در انتظار پرداخت است.",
             actor=student,
         )
     return enrollment
@@ -84,13 +84,13 @@ def create_enrollment(student, course_slug, session_id):
 
 def report_payment(enrollment, student):
     if enrollment.student_id != student.id:
-        raise ValueError(("forbidden", "شما اجازه گزارش رسید برای این ثبت‌جان را ندارید."))
+        raise ValueError(("forbidden", "شما اجازه گزارش رسید برای این ثبت‌نام را ندارید."))
     # reload
     enrollment = Enrollment.objects.get(pk=enrollment.pk)
     if enrollment.status == "pending_review":
         return enrollment  # idempotent
     if enrollment.status != "pending_payment":
-        raise ValueError(("conflict", "امکان گزارش فیش پرداخت در وضعیت فعلی ثبت‌جان وجود نیست."))
+        raise ValueError(("conflict", "امکان گزارش فیش پرداخت در وضعیت فعلی ثبت‌نام وجود نیست."))
     enrollment.status = "pending_review"
     enrollment.save(update_fields=["status", "updated_at"])
     EnrollmentEvent.objects.create(
@@ -105,13 +105,13 @@ def report_payment(enrollment, student):
 def approve_enrollment(enrollment, admin):
     enrollment = Enrollment.objects.get(pk=enrollment.pk)
     if enrollment.status != "pending_review":
-        raise ValueError(("conflict", "فقط ثبت‌جان‌های در انتظار بررسی قابل تایید هستند."))
+        raise ValueError(("conflict", "فقط ثبت‌نام‌های در انتظار بررسی قابل تایید هستند."))
     enrollment.status = "confirmed"
     enrollment.save(update_fields=["status", "updated_at"])
     EnrollmentEvent.objects.create(
         enrollment=enrollment,
         status="confirmed",
-        message="پرداخت شما تایید شد و ثبت‌جان قطعی گردید.",
+        message="پرداخت شما تایید شد و ثبت‌نام قطعی گردید.",
         actor=admin,
     )
     log_action(admin, "enrollment_approved", "enrollment", enrollment.id, f"Approved {enrollment.tracking_code}")
@@ -121,7 +121,7 @@ def approve_enrollment(enrollment, admin):
 def reject_enrollment(enrollment, admin):
     enrollment = Enrollment.objects.get(pk=enrollment.pk)
     if enrollment.status not in ("pending_payment", "pending_review"):
-        raise ValueError(("conflict", "امکان رد این ثبت‌جان در وضعیت فعلی وجود ندارد."))
+        raise ValueError(("conflict", "امکان رد این ثبت‌نام در وضعیت فعلی وجود ندارد."))
     enrollment.status = "rejected"
     enrollment.save(update_fields=["status", "updated_at"])
     EnrollmentEvent.objects.create(

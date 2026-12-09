@@ -43,7 +43,7 @@ Future<void> reportPaymentFlow(
         .reportPayment(user.id, enrollment.id);
     refreshEnrollmentData(ref);
     messenger.showSnackBar(const SnackBar(
-      content: Text('ثبت شد. ثبت‌جان شما در انتظار بررسی من است.'),
+      content: Text('ثبت شد. ثبت‌نام شما در انتظار بررسی من است.'),
     ));
   } on AppFailure catch (e) {
     refreshEnrollmentData(ref);

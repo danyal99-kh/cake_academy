@@ -56,7 +56,7 @@ class EnrollmentCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text('تاریخ ثبت‌جان: ${DateFormatters.dateTime(e.createdAt)}', style: t.bodySmall),
+              Text('تاریخ ثبت‌نام: ${DateFormatters.dateTime(e.createdAt)}', style: t.bodySmall),
               Text('گروه: ${e.sessionTitle}', style: t.bodySmall),
             ],
           ),

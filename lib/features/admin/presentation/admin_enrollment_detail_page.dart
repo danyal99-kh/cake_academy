@@ -35,7 +35,7 @@ class _State extends ConsumerState<AdminEnrollmentDetailPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('تأیید پرداخت'),
         content: Text(
-          'پرداخت «${e.studentName}» برای دوره «${e.courseTitle}» تایید شود؟ ثبت‌جان قطعی می‌شود و ظرفیت او حفظ خواهد شد.',
+          'پرداخت «${e.studentName}» برای دوره «${e.courseTitle}» تایید شود؟ ثبت‌نام قطعی می‌شود و ظرفیت او حفظ خواهد شد.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
@@ -59,7 +59,7 @@ class _State extends ConsumerState<AdminEnrollmentDetailPage> {
           icon: const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 40),
           title: const Text('پرداخت تایید شد'),
           content: Text(
-            'ثبت‌جان ${e.studentName} قطعی شد.\n\n'
+            'ثبت‌نام ${e.studentName} قطعی شد.\n\n'
             'یادآوری: این هنرجو را به‌صورت دستی به کانال خصوصی تلگرام دوره اضافه کنید.',
           ),
           actions: [
@@ -227,9 +227,9 @@ class _Body extends StatelessWidget {
                 switch (e.status) {
                   EnrollmentStatus.pendingPayment =>
                     'هنوز فیشی اعلام نشده است. تا زمان اعلام هنرجو امکان تایید وجود ندارد.',
-                  EnrollmentStatus.confirmed => 'این ثبت‌جان تایید و قطعی شده است.',
-                  EnrollmentStatus.rejected => 'پرداخت این ثبت‌جان رد شده است.',
-                  EnrollmentStatus.expired => 'مهلت ثبت‌جان تمام شده و ظرفیت آزاد شده است.',
+                  EnrollmentStatus.confirmed => 'این ثبت‌نام تایید و قطعی شده است.',
+                  EnrollmentStatus.rejected => 'پرداخت این ثبت‌نام رد شده است.',
+                  EnrollmentStatus.expired => 'مهلت ثبت‌نام تمام شده و ظرفیت آزاد شده است.',
                   EnrollmentStatus.pendingReview => '',
                 },
                 style: t.bodyMedium,

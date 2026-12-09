@@ -1,3 +1,4 @@
+import 'package:cake_academy/core/responsive/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,13 +19,13 @@ Color availabilityColor(EnrollmentAvailability a) => switch (a) {
 class CourseCard extends StatelessWidget {
   const CourseCard({super.key, required this.overview});
   final CourseOverview overview;
-
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = overview.course;
     final now = DateTime.now();
     final availability = overview.availability(now);
+    final mobile = context.isMobile;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -34,14 +35,15 @@ class CourseCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 16 / 10,
+              // موبایل: تصویر کم‌ارتفاع‌تر (حدود ۴۰٪ کوچک‌تر از قبل)
+              aspectRatio: mobile ? 2.2 : 16 / 10,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   AppImage(c.coverImage, semanticLabel: c.title),
                   PositionedDirectional(
-                    top: 12,
-                    start: 12,
+                    top: mobile ? 8 : 12,
+                    start: mobile ? 8 : 12,
                     child: InfoChip(
                       label: c.type.label,
                       icon: c.type == CourseType.online
@@ -56,25 +58,30 @@ class CourseCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(mobile ? 12 : 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(c.category.label, style: t.bodySmall),
-                  const SizedBox(height: 4),
+                  SizedBox(height: mobile ? 2 : 4),
                   Text(c.title,
-                      style: t.titleLarge,
+                      style: mobile
+                          ? t.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700, height: 1.5)
+                          : t.titleLarge,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 8),
+                  SizedBox(height: mobile ? 4 : 8),
                   Text(c.summary,
-                      style: t.bodyMedium,
-                      maxLines: 3,
+                      style: mobile
+                          ? t.bodyMedium?.copyWith(fontSize: 13.5, height: 1.65)
+                          : t.bodyMedium,
+                      maxLines: mobile ? 2 : 3,
                       overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 14),
+                  SizedBox(height: mobile ? 10 : 14),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: mobile ? 6 : 8,
+                    runSpacing: mobile ? 6 : 8,
                     children: [
                       InfoChip(
                           label: c.level.label,
@@ -87,17 +94,21 @@ class CourseCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Divider(height: 28),
+                  Divider(height: mobile ? 20 : 28),
                   Row(
                     children: [
                       Expanded(
                         child: Text(Formatters.toman(c.price),
-                            style: t.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700)),
+                            style: t.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontSize: mobile ? 15 : null)),
                       ),
-                      Text('مشاهده جزئیات', style: t.labelLarge),
+                      Text('مشاهده جزئیات',
+                          style: mobile
+                              ? t.labelLarge?.copyWith(fontSize: 13.5)
+                              : t.labelLarge),
                       const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward_rounded, size: 18),
+                      Icon(Icons.arrow_forward_rounded, size: mobile ? 16 : 18),
                     ],
                   ),
                 ],
@@ -121,7 +132,7 @@ class CourseGrid extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final cols = width >= 900 ? 3 : (width >= 560 ? 2 : 1);
-        const gap = 24.0;
+        final gap = context.isMobile ? 14.0 : 24.0;
         final itemWidth = (width - gap * (cols - 1)) / cols;
         return Wrap(
           spacing: gap,

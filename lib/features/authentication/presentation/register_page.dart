@@ -50,14 +50,14 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             password: _password.text,
           );
       messenger.showSnackBar(
-        const SnackBar(content: Text('ثبت‌جان شما با موفقیت انجام شد.')),
+        const SnackBar(content: Text('ثبت‌نام شما با موفقیت انجام شد.')),
       );
       if (mounted) context.go(AppRoutes.home);
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'متأسفانه ثبت‌جان انجام نشد. لطفاً اطلاعات را بررسی کنید و دوباره تلاش کنید.');
+        setState(() => _error = 'متأسفانه ثبت‌نام انجام نشد. لطفاً اطلاعات را بررسی کنید و دوباره تلاش کنید.');
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -69,7 +69,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final t = Theme.of(context).textTheme;
     return AuthCard(
       title: 'ساخت حساب کاربری',
-      subtitle: 'اطلاعات خود را وارد کنید تا ثبت‌جان شما انجام شود.',
+      subtitle: 'اطلاعات خود را وارد کنید تا ثبت‌نام شما انجام شود.',
       child: Form(
         key: _formKey,
         child: AutofillGroup(
@@ -130,7 +130,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               const SizedBox(height: 24),
               AppButton(
                 key: const Key('register-submit'),
-                label: 'ثبت‌جان',
+                label: 'ثبت‌نام',
                 expand: true,
                 isLoading: _submitting,
                 onPressed: _submit,
@@ -139,7 +139,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('قبلاً ثبت‌جان کرده‌اید؟', style: t.bodyMedium),
+                  Text('قبلاً ثبت‌نام کرده‌اید؟', style: t.bodyMedium),
                   TextButton(
                     onPressed: () => context.go(
                       widget.redirect == null

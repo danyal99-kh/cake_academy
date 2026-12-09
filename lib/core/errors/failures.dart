@@ -9,7 +9,8 @@ sealed class AppFailure implements Exception {
 
 class NetworkFailure extends AppFailure {
   const NetworkFailure(
-      [super.message = 'ارتباط با اینترنت برقرار نیست. لطفاً اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.']);
+      [super.message =
+          'سایت در حالت خاموش قرار دارد لطفا بعد از 15 ثانیه روی دکمه تلاش دوباره کلیک کنید ']);
 }
 
 class UnauthorizedFailure extends AppFailure {
@@ -18,11 +19,14 @@ class UnauthorizedFailure extends AppFailure {
 }
 
 class ForbiddenFailure extends AppFailure {
-  const ForbiddenFailure([super.message = 'شما دسترسی لازم برای انجام این عملیات را ندارید.']);
+  const ForbiddenFailure(
+      [super.message = 'شما دسترسی لازم برای انجام این عملیات را ندارید.']);
 }
 
 class NotFoundFailure extends AppFailure {
-  const NotFoundFailure([super.message = 'درخواستی که می‌خواهید پیدا نشد. ممکن است حذف شده باشد یا�نشانی اشتباه باشد.']);
+  const NotFoundFailure(
+      [super.message =
+          'درخواستی که می‌خواهید پیدا نشد. ممکن است حذف شده باشد یا�نشانی اشتباه باشد.']);
 }
 
 class ValidationFailure extends AppFailure {
@@ -34,17 +38,21 @@ class ConflictFailure extends AppFailure {
 }
 
 class CapacityFailure extends AppFailure {
-  const CapacityFailure([super.message = 'ظرفیت این گروه تکمیل شده است. لطفاً گروه دیگری را انتخاب کنید یا در لحظه دیگری دوباره تلاش کنید.']);
+  const CapacityFailure(
+      [super.message =
+          'ظرفیت این گروه تکمیل شده است. لطفاً گروه دیگری را انتخاب کنید یا در لحظه دیگری دوباره تلاش کنید.']);
 }
 
 class UnknownFailure extends AppFailure {
-  const UnknownFailure([super.message = 'متأسفانه یک مشکل پیش آمد. لطفاً دوباره تلاش کنید.']);
+  const UnknownFailure(
+      [super.message = 'متأسفانه یک مشکل پیش آمد. لطفاً دوباره تلاش کنید.']);
 }
 
 class DuplicateEnrollmentFailure extends AppFailure {
   const DuplicateEnrollmentFailure(
     this.existingEnrollmentId, [
-    super.message = 'شما قبلاً برای این گروه ثبت‌جان کرده‌اید. اگر می‌خواهید وضعیت ثبت‌جان قبلی خود را ببینید، دکمه «مشاهده ثبت‌جان قبلی» را بزنید.',
+    super.message =
+        'شما قبلاً برای این گروه ثبت‌نام کرده‌اید. اگر می‌خواهید وضعیت ثبت‌نام قبلی خود را ببینید، دکمه «مشاهده ثبت‌نام قبلی» را بزنید.',
   ]);
   final String existingEnrollmentId;
 }

@@ -353,7 +353,7 @@ class ProcessSection extends StatelessWidget {
         children: [
           const SectionHeading(
             eyebrow: 'مسیر یادگیری',
-            title: 'ثبت‌جان در چهار قدم ساده',
+            title: 'ثبت‌نام در چهار قدم ساده',
           ),
           const SizedBox(height: 28),
           _ResponsiveWrap(
@@ -452,7 +452,7 @@ class RegisterCtaSection extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'همین حالا ثبت‌جان کنید و ظرفیت دوره مورد نظرتان را رزرو کنید.',
+              'همین حالا ثبت‌نام کنید و ظرفیت دوره مورد نظرتان را رزرو کنید.',
               style: t.bodyLarge?.copyWith(color: Colors.white70),
               textAlign: TextAlign.center,
             ),
@@ -463,7 +463,7 @@ class RegisterCtaSection extends StatelessWidget {
               alignment: WrapAlignment.center,
               children: [
                 AppButton(
-                  label: 'ثبت‌جان در کیک سروه',
+                  label: 'ثبت‌نام در کیک سروه',
                   onPressed: () => context.go(AppRoutes.register),
                 ),
                 FilledButton(

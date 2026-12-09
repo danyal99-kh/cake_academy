@@ -71,7 +71,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final t = Theme.of(context).textTheme;
     return AuthCard(
       title: 'ورود به حساب',
-      subtitle: 'برای ثبت‌جان در دوره‌ها و پیگیری وضعیت خود وارد شوید.',
+      subtitle: 'برای ثبت‌نام در دوره‌ها و پیگیری وضعیت خود وارد شوید.',
       child: Form(
         key: _formKey,
         child: AutofillGroup(
@@ -108,7 +108,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   TextButton(
                     onPressed: () =>
                         context.go(AppRoutes.registerRedirect(widget.redirect)),
-                    child: const Text('ثبت‌جان'),
+                    child: const Text('ثبت‌نام'),
                   ),
                 ],
               ),

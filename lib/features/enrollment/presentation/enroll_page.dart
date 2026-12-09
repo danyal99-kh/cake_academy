@@ -80,7 +80,7 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'متأسفانه ثبت‌جان انجام نشد. لطفاً دوباره تلاش کنید.');
+        setState(() => _error = 'متأسفانه ثبت‌نام انجام نشد. لطفاً دوباره تلاش کنید.');
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -117,8 +117,8 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
               data: (o) {
                 if (user != null && user.isAdmin) {
                   return EmptyView(
-                    title: 'ثبت‌جان فقط برای هنرجویان است',
-                    message: 'با حساب مدیر نمی‌توان در دوره ثبت‌جان کرد.',
+                    title: 'ثبت‌نام فقط برای هنرجویان است',
+                    message: 'با حساب مدیر نمی‌توان در دوره ثبت‌نام کرد.',
                     actionLabel: 'بازگشت به پنل مدیریت',
                     onAction: () => context.go(AppRoutes.adminDashboard),
                   );
@@ -142,8 +142,8 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionHeading(
-          eyebrow: 'ثبت‌جان',
-          title: 'ثبت‌جان در دوره',
+          eyebrow: 'ثبت‌نام',
+          title: 'ثبت‌نام در دوره',
           subtitle: 'گروه مورد نظر را انتخاب و درخواست خود را ثبت کنید.',
         ),
         const SizedBox(height: 20),
@@ -208,7 +208,7 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
                 : Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: AppButton(
-                      label: 'مشاهده ثبت‌جان قبلی',
+                      label: 'مشاهده ثبت‌نام قبلی',
                       variant: AppButtonVariant.secondary,
                       onPressed: () => context
                           .go(AppRoutes.studentEnrollment(_duplicateId!)),
@@ -218,8 +218,8 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
         AppButton(
           key: const Key('enroll-submit'),
           label: registrable.isEmpty
-              ? 'ظرفیت یا ثبت‌جان در دسترس نیست'
-              : 'ثبت درخواست ثبت‌جان',
+              ? 'ظرفیت یا ثبت‌نام در دسترس نیست'
+              : 'ثبت درخواست ثبت‌نام',
           expand: true,
           isLoading: _submitting,
           onPressed: _sessionId == null ? null : _submit,

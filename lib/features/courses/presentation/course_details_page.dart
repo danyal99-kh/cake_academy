@@ -442,7 +442,7 @@ class _SessionTile extends StatelessWidget {
                 ),
                 _Line(
                   Icons.how_to_reg_outlined,
-                  'زمان ثبت‌جان: ${DateFormatters.date(s.registrationOpensAt)} تا ${DateFormatters.date(s.registrationClosesAt)}',
+                  'زمان ثبت‌نام: ${DateFormatters.date(s.registrationOpensAt)} تا ${DateFormatters.date(s.registrationClosesAt)}',
                 ),
                 if (type == CourseType.inPerson && s.location != null)
                   _Line(Icons.place_outlined, 'مکان: ${s.location}'),
@@ -554,14 +554,14 @@ class _SummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             AppButton(
-              label: canEnroll ? 'ثبت‌جان در این دوره' : availability.label,
+              label: canEnroll ? 'ثبت‌نام در این دوره' : availability.label,
               expand: true,
               onPressed: canEnroll ? onEnroll : null,
             ),
             if (canEnroll) ...[
               const SizedBox(height: 10),
               Text(
-                ' ثبت‌جان خود را در گروه ثبت کنید و فیش پرداخت را در تلگرام بفرستید.',
+                ' ثبت‌نام خود را در گروه ثبت کنید و فیش پرداخت را در تلگرام بفرستید.',
                 style: t.bodySmall,
                 textAlign: TextAlign.center,
               ),

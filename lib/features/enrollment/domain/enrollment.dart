@@ -3,7 +3,7 @@ import '../../courses/domain/course.dart';
 enum EnrollmentStatus {
   pendingPayment('در انتظار پرداخت', 'پرداخت نشده'),
   pendingReview('در انتظار بررسی', 'فیش فرستاده شده'),
-  confirmed('ثبت‌جان قطعی', 'تایید شد'),
+  confirmed('ثبت‌نام قطعی', 'تایید شد'),
   rejected('رد شد', 'رد شد'),
   expired('منقضی شد', 'منقضی');
 
